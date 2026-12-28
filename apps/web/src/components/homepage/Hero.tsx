@@ -1,100 +1,41 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, Boxes, ChevronDown, Code2, Cpu, Percent } from 'lucide-react';
-import { AnimatedCounter } from '../ui/AnimatedCounter';
-import { NetworkDiagram } from './NetworkDiagram';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Code2, Eye, Lock } from 'lucide-react';
 import styles from './Hero.module.css';
 
 const GITHUB_URL = 'https://github.com/Zephyrex21/vision-interpretability-studio';
-
-const HEADLINE_WORDS = ['Watch', 'a', 'neural', 'network', 'think.'];
-
-const STATS = [
-  {
-    icon: Percent,
-    value: 88,
-    suffix: '% val accuracy',
-    title: 'ResNet-18 trained from scratch on Imagenette',
-  },
-  {
-    icon: Boxes,
-    value: 6,
-    suffix: ' techniques',
-    title: 'Grad-CAM, layers, features, adversarial, compare, occlusion',
-  },
-  {
-    icon: Cpu,
-    value: 0,
-    suffix: ' backend servers',
-    title: 'Every model runs entirely in your browser',
-  },
-];
-
-const PARTICLES = [
-  { top: '6%', left: '-6%', size: 8, duration: 4.2, delay: 0 },
-  { top: '78%', left: '-3%', size: 5, duration: 5.1, delay: 0.6 },
-  { top: '14%', left: '104%', size: 6, duration: 4.7, delay: 1.1 },
-  { top: '86%', left: '100%', size: 9, duration: 3.9, delay: 0.3 },
-  { top: '46%', left: '108%', size: 4, duration: 5.6, delay: 1.6 },
-];
+const SOURCE = '/samples/sample_02_English_springer.jpg';
+const EXPLANATION = '/models/compare/gradcam_pp_02_English_springer.png';
 
 export function Hero() {
-  const statsRef = useRef<HTMLDListElement>(null);
+  const [showExplanation, setShowExplanation] = useState(true);
+  const reducedMotion = useReducedMotion();
 
   return (
     <section id="top" className={styles.hero}>
       <div className={styles.layout}>
-        <div className={styles.text}>
-          <motion.span
-            className={styles.eyebrow}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <span className={styles.eyebrowDot} aria-hidden="true" />
-            100% client-side · runs entirely in your browser
-          </motion.span>
-
+        <motion.div
+          className={styles.text}
+          initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <span className={styles.eyebrow}>
+            <Lock size={14} aria-hidden="true" />
+            Private by design · runs in your browser
+          </span>
           <h1 className={styles.title}>
-            {HEADLINE_WORDS.map((word, i) => (
-              <span key={i} className={styles.wordMask}>
-                <motion.span
-                  className={styles.word}
-                  initial={{ y: '110%' }}
-                  animate={{ y: '0%' }}
-                  transition={{
-                    duration: 0.65,
-                    ease: [0.2, 0.65, 0.3, 0.9],
-                    delay: 0.15 + i * 0.07,
-                  }}
-                >
-                  {word}
-                </motion.span>
-              </span>
-            ))}
+            See beyond <span>the prediction.</span>
           </h1>
-
-          <motion.p
-            className={styles.subtitle}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.55 }}
-          >
-            A ResNet-18 trained from scratch, inspected live — six interactive ways to see exactly
-            what it looked at and why it answered the way it did. No server, no upload, no waiting
-            on a queue: the model runs in your tab.
-          </motion.p>
-
-          <motion.div
-            className={styles.ctaRow}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.65 }}
-          >
+          <p className={styles.subtitle}>
+            Explore what a trained vision model responds to, compare explanations and test its
+            resilience. Six interactive tools, with no image uploads or backend.
+          </p>
+          <div className={styles.ctaRow}>
             <Link to="/app" className={styles.primaryCta}>
               Launch the Studio
-              <ArrowRight size={16} strokeWidth={2} />
+              <ArrowRight size={18} />
             </Link>
             <a
               href={GITHUB_URL}
@@ -102,76 +43,78 @@ export function Hero() {
               rel="noopener noreferrer"
               className={styles.secondaryCta}
             >
-              <Code2 size={16} strokeWidth={1.8} />
-              View on GitHub
+              <Code2 size={18} />
+              Source code
             </a>
-          </motion.div>
-
-          <dl className={styles.stats} ref={statsRef}>
-            {STATS.map((stat, i) => (
-              <motion.div
-                key={stat.suffix}
-                className={styles.stat}
-                title={stat.title}
-                initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 0.8 + i * 0.08 }}
-              >
-                <stat.icon size={14} strokeWidth={2} className={styles.statIcon} />
-                <dd className={styles.statLabel}>
-                  <AnimatedCounter value={stat.value} containerRef={statsRef} />
-                  {stat.suffix}
-                </dd>
-              </motion.div>
-            ))}
+          </div>
+          <dl className={styles.stats}>
+            <div>
+              <dt>Interpretability tools</dt>
+              <dd>6</dd>
+            </div>
+            <div>
+              <dt>Reported val. accuracy</dt>
+              <dd>88.2%</dd>
+            </div>
+            <div>
+              <dt>Local processing</dt>
+              <dd>100%</dd>
+            </div>
           </dl>
-        </div>
+        </motion.div>
 
         <motion.div
           className={styles.visual}
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <div className={styles.visualCardWrap}>
-            {PARTICLES.map((p, i) => (
-              <motion.span
-                key={i}
-                className={styles.particle}
-                aria-hidden="true"
-                style={{ top: p.top, left: p.left, width: p.size, height: p.size }}
-                animate={{ y: [0, -14, 0], opacity: [0.25, 0.8, 0.25] }}
-                transition={{
-                  duration: p.duration,
-                  delay: p.delay,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              />
-            ))}
-            <div className={styles.visualCard}>
-              <NetworkDiagram />
-              <span className={styles.visualChip}>ResNet-18 · trained from scratch</span>
+          <div className={styles.visualHeader}>
+            <span className={styles.visualIcon}>
+              <Eye size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <span className={styles.visualTitle}>Model inspection</span>
+              <span className={styles.visualCaption}>ResNet-18 · Imagenette</span>
             </div>
+            <span className={styles.previewTag}>Sample preview</span>
           </div>
-          <span className={styles.visualCaption}>
-            An illustration of the network — inspect the real one live
-          </span>
+          <div className={styles.imageStage}>
+            <img src={SOURCE} alt="English springer sample image" className={styles.image} />
+            <img
+              src={EXPLANATION}
+              alt="Precomputed Grad-CAM++ heatmap for the English springer sample"
+              className={`${styles.image} ${styles.explanation}`}
+              style={{ opacity: showExplanation ? 1 : 0 }}
+              aria-hidden={!showExplanation}
+            />
+            <span className={styles.imageLabel}>
+              {showExplanation ? 'Grad-CAM++ · precomputed' : 'Original sample'}
+            </span>
+          </div>
+          <div className={styles.visualFooter}>
+            <div className={styles.segmented} role="group" aria-label="Preview mode">
+              <button
+                type="button"
+                aria-pressed={!showExplanation}
+                onClick={() => setShowExplanation(false)}
+              >
+                Original
+              </button>
+              <button
+                type="button"
+                aria-pressed={showExplanation}
+                onClick={() => setShowExplanation(true)}
+              >
+                Explanation
+              </button>
+            </div>
+            <Link to="/app?tab=compare" className={styles.previewLink}>
+              Compare live <ArrowRight size={14} />
+            </Link>
+          </div>
         </motion.div>
       </div>
-
-      <motion.div
-        className={styles.scrollCue}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, y: [0, 8, 0] }}
-        transition={{
-          opacity: { duration: 0.5, delay: 1.2 },
-          y: { duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 1.2 },
-        }}
-        aria-hidden="true"
-      >
-        <ChevronDown size={20} strokeWidth={1.8} />
-      </motion.div>
     </section>
   );
 }

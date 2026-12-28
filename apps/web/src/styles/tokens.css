@@ -1,42 +1,14 @@
-/**
- * Design tokens — Vision Interpretability Studio
- * Claymorphism + glass design system
- *
- * Palette & shadow rationale:
- * - Clay surfaces work by matching a surface's shadow pair to its own
- *   background color family (soft light-side highlight + soft dark-side
- *   shadow) so raised elements read as "molded from the same material,"
- *   not just boxes with drop-shadows.
- * - The tab bar is the signature interaction: an INACTIVE tab is raised
- *   (--clay-raised), an ACTIVE tab is pressed in (--clay-pressed) — a
- *   real physical metaphor for selection state, not an arbitrary color
- *   swap. Used consistently anywhere a control has a literal pressed/
- *   unpressed state (tabs, stage-scrubber, sample thumbnails).
- * - Accent stays violet for brand continuity with the rest of the
- *   portfolio, softened into a genuine clay tone rather than a flat UI
- *   blue-violet.
- * - Heatmap tokens are unchanged — they're functional (colorblind-safe,
- *   legible over either theme), not decorative, so the redesign doesn't
- *   touch them.
- * - Glass tokens (--glass-*) layer frosted, translucent panels on top of
- *   the clay language rather than replacing it: a backdrop-blurred,
- *   semi-transparent surface with a hairline top-edge highlight (the
- *   classic "light catching frosted glass" cue) sitting above the ambient
- *   background atmosphere. Clay's raised/pressed shadow pairs still do
- *   all the tactile/interactive-state work; glass is reserved for resting
- *   surfaces that should feel like they're floating over depth, not being
- *   pressed.
- */
+/* Theme-aware design tokens for the studio's shared surfaces and controls. */
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
 
   /* Surfaces — clay base sits slightly darker than cards molded on it */
-  --surface-canvas: #17171f;
-  --surface-panel: #1f2029;
-  --surface-panel-border: rgba(255, 255, 255, 0.06);
-  --surface-raised: #262837;
+  --surface-canvas: #101117;
+  --surface-panel: #181a23;
+  --surface-panel-border: rgba(255, 255, 255, 0.12);
+  --surface-raised: #20232e;
 
   /* Text */
   --text-primary: #f2f1f8;
@@ -59,27 +31,24 @@
   --danger: #ff7a7a;
   --warning: #ffb454;
 
-  /* Claymorphism shadow pairs: light-side highlight + dark-side shadow,
-     tuned per surface so nested clay reads as one material, not layers. */
+  /* Low-elevation shadows retained under existing token names for compatibility. */
   --clay-light: rgba(255, 255, 255, 0.05);
   --clay-dark: rgba(0, 0, 0, 0.55);
-  --clay-raised: -7px -7px 14px var(--clay-light), 7px 7px 16px var(--clay-dark);
-  --clay-raised-sm: -4px -4px 8px var(--clay-light), 4px 4px 10px var(--clay-dark);
-  --clay-pressed: inset -5px -5px 10px var(--clay-light), inset 5px 5px 12px var(--clay-dark);
-  --clay-card: 10px 10px 24px rgba(0, 0, 0, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.03);
+  --clay-raised: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --clay-raised-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --clay-pressed: inset 0 0 0 1px var(--surface-panel-border);
+  --clay-card: 0 4px 16px rgba(0, 0, 0, 0.08);
 
   --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.4);
 
   /* Glass surfaces */
-  --glass-bg: rgba(38, 40, 55, 0.55);
-  --glass-bg-strong: rgba(31, 32, 41, 0.72);
+  --glass-bg: rgba(24, 26, 35, 0.9);
+  --glass-bg-strong: rgba(24, 26, 35, 0.94);
   --glass-border: rgba(255, 255, 255, 0.09);
   --glass-highlight: rgba(255, 255, 255, 0.14);
-  --glass-blur: 20px;
-  --glass-shadow:
-    0 24px 60px -20px rgba(0, 0, 0, 0.65), 0 2px 0 0 var(--glass-highlight) inset,
-    0 -1px 0 0 rgba(0, 0, 0, 0.3) inset;
-  --accent-glow: 0 0 0 1px rgba(155, 140, 255, 0.25), 0 8px 28px -6px rgba(155, 140, 255, 0.45);
+  --glass-blur: 12px;
+  --glass-shadow: 0 6px 24px -14px rgba(0, 0, 0, 0.18);
+  --accent-glow: 0 4px 16px rgba(155, 140, 255, 0.18);
 
   /* Ambient background atmosphere (canvas gradient blobs) */
   --atmosphere-a: rgba(155, 140, 255, 0.5);
@@ -90,10 +59,10 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --surface-canvas: #e8eaf2;
-  --surface-panel: #eef0f8;
-  --surface-panel-border: rgba(20, 21, 26, 0.05);
-  --surface-raised: #f5f6fb;
+  --surface-canvas: #f6f7fb;
+  --surface-panel: #ffffff;
+  --surface-panel-border: rgba(20, 21, 26, 0.12);
+  --surface-raised: #f0f2f8;
 
   --text-primary: #1c1d27;
   --text-secondary: #4a4b5a;
@@ -114,23 +83,21 @@
 
   --clay-light: rgba(255, 255, 255, 0.9);
   --clay-dark: rgba(163, 172, 198, 0.55);
-  --clay-raised: -7px -7px 14px var(--clay-light), 7px 7px 16px var(--clay-dark);
-  --clay-raised-sm: -4px -4px 8px var(--clay-light), 4px 4px 10px var(--clay-dark);
-  --clay-pressed: inset -5px -5px 10px var(--clay-light), inset 5px 5px 12px var(--clay-dark);
-  --clay-card: 10px 10px 24px rgba(163, 172, 198, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.85);
+  --clay-raised: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --clay-raised-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --clay-pressed: inset 0 0 0 1px var(--surface-panel-border);
+  --clay-card: 0 4px 16px rgba(0, 0, 0, 0.08);
 
   --shadow-soft: 0 8px 30px rgba(20, 21, 26, 0.1);
 
   /* Glass surfaces */
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-bg-strong: rgba(255, 255, 255, 0.96);
   --glass-border: rgba(20, 21, 26, 0.07);
   --glass-highlight: rgba(255, 255, 255, 0.8);
-  --glass-blur: 20px;
-  --glass-shadow:
-    0 24px 50px -22px rgba(32, 34, 58, 0.28), 0 1px 0 0 var(--glass-highlight) inset,
-    0 -1px 0 0 rgba(20, 21, 26, 0.04) inset;
-  --accent-glow: 0 0 0 1px rgba(108, 92, 255, 0.18), 0 8px 24px -8px rgba(108, 92, 255, 0.35);
+  --glass-blur: 12px;
+  --glass-shadow: 0 6px 24px -14px rgba(0, 0, 0, 0.18);
+  --accent-glow: 0 4px 16px rgba(108, 92, 255, 0.15);
 
   --atmosphere-a: rgba(108, 92, 255, 0.3);
   --atmosphere-b: rgba(224, 138, 46, 0.2);
@@ -138,9 +105,8 @@
 }
 
 :root {
-  /* Type scale — Fraunces (soft-edged serif) for display, echoing the
-     clay UI's rounded forms; Inter for body so long captions stay crisp. */
-  --font-display: 'Fraunces', 'Georgia', serif;
+  /* Type scale: consistent, readable sans-serif hierarchy. */
+  --font-display: 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
@@ -162,12 +128,11 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* Radii — larger than a flat-UI scale on purpose; clay forms are soft
-     and pillowy, not sharp-cornered boxes. */
-  --radius-sm: 14px;
-  --radius-md: 22px;
-  --radius-lg: 32px;
-  --radius-xl: 40px;
+  /* Compact rounded surfaces. */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
   /* Icon sizing, kept to a small fixed scale so lucide-react icons stay

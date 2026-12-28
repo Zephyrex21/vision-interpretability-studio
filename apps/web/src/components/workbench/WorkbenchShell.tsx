@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import {
+  ArrowLeft,
   Eye,
   Flame,
   GitCompare,
@@ -108,13 +109,16 @@ export function WorkbenchShell() {
             </span>
             <p className={styles.eyebrow}>Vision Interpretability Studio</p>
           </div>
-          <h1 className={styles.title}>See inside the model, not just its answer</h1>
+          <h1 className={styles.title}>See inside the model</h1>
           <p className={styles.subtitle}>
-            A ResNet-18 trained from scratch, inspected live in your browser — six ways to watch it
-            think.
+            Inspect your images locally with ResNet-18. Choose a visualization to get started.
           </p>
         </div>
         <div className={styles.headerActions}>
+          <a href="/" className={styles.homeLink} aria-label="Back to homepage">
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Home</span>
+          </a>
           <HelpButton onClick={openTour} />
           <ThemeToggle />
         </div>

@@ -6,14 +6,14 @@
 }
 
 .inner {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
+  border-radius: 16px;
   transition: box-shadow var(--duration-base) var(--ease-standard);
 }
 
@@ -45,19 +45,7 @@
   background: var(--surface-raised);
   box-shadow: var(--clay-raised-sm);
   color: var(--accent);
-  animation: brandBreathe 3.4s ease-in-out infinite;
-}
-
-@keyframes brandBreathe {
-  0%,
-  100% {
-    box-shadow: var(--clay-raised-sm);
-  }
-  50% {
-    box-shadow:
-      var(--clay-raised-sm),
-      0 0 8px 1px var(--accent-soft);
-  }
+  border: 1px solid var(--surface-panel-border);
 }
 
 .brandName {
@@ -164,7 +152,7 @@
 }
 
 .mobilePanel {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: var(--space-2) auto 0;
   padding: var(--space-3);
   border-radius: var(--radius-lg);
@@ -196,7 +184,7 @@
   text-decoration: none;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .links {
     display: none;
   }
@@ -210,6 +198,6 @@
   }
 
   .brandName {
-    max-width: 46vw;
+    max-width: 38vw;
   }
 }

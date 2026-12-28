@@ -2,9 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  width: 100vw;
-  height: 100vh;
   pointer-events: none;
-  filter: blur(60px);
-  opacity: 0.8;
+  background:
+    radial-gradient(ellipse at 80% 8%, var(--accent-soft), transparent 48%),
+    radial-gradient(ellipse at 8% 92%, var(--accent-soft), transparent 45%);
 }

@@ -1,156 +1,112 @@
 .section {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: var(--space-8) var(--space-5);
+  padding: 64px 24px;
 }
 
 .intro {
   max-width: 60ch;
-  margin: 0 0 var(--space-6);
+  margin-bottom: 32px;
 }
 
 .eyebrow {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 8px;
   color: var(--accent-strong);
+  font-size: var(--fs-sm);
+  font-weight: 600;
 }
 
 .title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  font-size: clamp(1.75rem, 3vw, 2.6rem);
+  letter-spacing: -0.045em;
 }
 
 .description {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--fs-lg);
   line-height: 1.6;
 }
 
 .grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-5);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .gridItem {
-  flex: 1 1 260px;
-  max-width: 320px;
+  min-width: 0;
 }
 
-.tiltWrapper {
-  height: 100%;
-}
-
-/**
- * Real claymorphism, not a flat panel: a pillowy, deeply-shadowed surface
- * molded from the same material as its background. The pressed inset
- * highlight ring on hover is the same physical-selection metaphor the
- * tab bar uses elsewhere — it reads as "this card is being lifted
- * toward you," not just a color change.
- */
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: 16px;
   height: 100%;
-  padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  background: var(--surface-raised);
-  box-shadow: var(--clay-raised);
-  text-decoration: none;
+  padding: 24px;
+  border: 1px solid var(--surface-panel-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
   color: inherit;
-  overflow: hidden;
-  transform: translateZ(0);
-  transition: box-shadow var(--duration-base) var(--ease-standard);
-}
-
-/* Cursor-following glow, position driven by TiltCard's --glow-x/--glow-y
-   motion values. Pure decoration, ignored entirely by prefers-reduced-motion
-   users since it only ever appears on active pointer hover. */
-.card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    var(--accent-soft),
-    transparent 62%
-  );
-  opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-standard);
-  pointer-events: none;
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .card:hover {
-  box-shadow: var(--clay-raised), var(--accent-glow);
-}
-
-.card:hover::before {
-  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-3px);
 }
 
 .iconChip {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background: var(--surface-panel);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-soft);
   color: var(--accent-strong);
-  box-shadow: var(--clay-pressed);
-  transition: transform var(--duration-base) var(--ease-clay);
-}
-
-.card:hover .iconChip {
-  transform: translateY(-3px) rotate(-6deg) scale(1.08);
 }
 
 .cardTitle {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 
 .cardDescription {
-  position: relative;
-  z-index: 1;
+  flex: 1;
   margin: 0;
-  flex-grow: 1;
-  color: var(--text-secondary);
   font-size: var(--fs-sm);
-  line-height: 1.6;
+  line-height: 1.65;
+  color: var(--text-secondary);
 }
 
 .cardLink {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  color: var(--accent-strong);
-  font-size: var(--fs-xs);
+  gap: 8px;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  transition: gap var(--duration-fast) var(--ease-standard);
+  color: var(--accent-strong);
 }
 
-.card:hover .cardLink {
-  gap: var(--space-2);
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 48px 16px;
+  }
 }

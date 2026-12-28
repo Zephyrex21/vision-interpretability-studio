@@ -1,5 +1,5 @@
 .section {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-5) var(--space-8);
 }
@@ -17,7 +17,8 @@
   gap: var(--space-3);
   padding: var(--space-8) var(--space-5);
   border-radius: var(--radius-xl);
-  background: var(--surface-raised);
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-panel-border);
   box-shadow: var(--clay-raised);
   overflow: hidden;
   transition: box-shadow var(--duration-base) var(--ease-standard);
@@ -38,7 +39,7 @@
 }
 
 .card:hover {
-  box-shadow: var(--clay-raised), var(--accent-glow);
+  box-shadow: var(--shadow-soft);
 }
 
 .card:hover::before {

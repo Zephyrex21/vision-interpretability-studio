@@ -20,13 +20,13 @@ const HIGHLIGHTS = [
     icon: Lock,
     title: '100% client-side',
     description:
-      'ONNX Runtime Web and TensorFlow.js both run on WebAssembly, in your tab. Your photo is never uploaded anywhere — there is no backend for it to go to.',
+      'ONNX Runtime Web and TensorFlow.js run in your browser. Your photo is never uploaded anywhere — there is no backend for it to go to.',
   },
   {
     icon: CheckCircle2,
     title: 'Actually tested',
     description:
-      '41 unit tests plus a real Playwright suite that opens an actual browser, downloads the actual model, and checks the actual pixels — run in CI on every push, not just claimed in a README.',
+      'Unit tests plus a real Playwright suite that opens an actual browser, downloads the actual model, and checks the actual pixels — run in CI on every push, not just claimed in a README.',
   },
 ];
 

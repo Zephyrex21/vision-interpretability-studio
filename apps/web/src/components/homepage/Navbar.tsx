@@ -26,7 +26,7 @@ export function Navbar() {
   // Close the mobile menu automatically if the viewport grows back past
   // the breakpoint (e.g. rotating a tablet), so it can't get stuck open.
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 641px)');
+    const mq = window.matchMedia('(min-width: 901px)');
     const close = () => setMobileOpen(false);
     mq.addEventListener('change', close);
     return () => mq.removeEventListener('change', close);
@@ -39,7 +39,7 @@ export function Navbar() {
           <span className={styles.brandIcon} aria-hidden="true">
             <Eye size={14} strokeWidth={2} />
           </span>
-          <span className={styles.brandName}>Vision Interpretability Studio</span>
+          <span className={styles.brandName}>Vision Studio</span>
         </a>
 
         <nav className={styles.links} aria-label="Page sections">

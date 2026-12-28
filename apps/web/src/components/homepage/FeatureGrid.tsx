@@ -9,7 +9,6 @@ import {
   ScanSearch,
   ShieldAlert,
 } from 'lucide-react';
-import { TiltCard } from '../ui/TiltCard';
 import styles from './FeatureGrid.module.css';
 
 const FEATURES = [
@@ -17,15 +16,13 @@ const FEATURES = [
     tab: 'gradcam',
     icon: Flame,
     title: 'Grad-CAM',
-    description:
-      'See exactly which pixels drove the answer — an exact forward-only computation for this architecture, not an approximation layered on top.',
+    description: 'Inspect class-discriminative activation regions from a single forward pass.',
   },
   {
     tab: 'layers',
     icon: LayersIcon,
     title: 'Layers',
-    description:
-      "Scrub through the network's depth and watch attention sharpen from broad shapes into fine, specific detail.",
+    description: 'Explore how spatial activation patterns change through the network.',
   },
   {
     tab: 'features',
@@ -38,15 +35,13 @@ const FEATURES = [
     tab: 'adversarial',
     icon: ShieldAlert,
     title: 'Adversarial',
-    description:
-      'Watch a nudge invisible to the human eye flip a confident, correct prediction into a confidently wrong one.',
+    description: 'Test how small pixel perturbations can change model predictions.',
   },
   {
     tab: 'compare',
     icon: GitCompare,
     title: 'Compare',
-    description:
-      'Live Grad-CAM against a precomputed Grad-CAM++ computed with true gradients through the whole network.',
+    description: 'Compare Grad-CAM and Grad-CAM++ using sample galleries and a live playground.',
   },
   {
     tab: 'occlusion',
@@ -71,20 +66,19 @@ export function FeatureGrid() {
           className={styles.eyebrow}
           variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
         >
-          Six ways to see inside
+          Explore the studio
         </motion.p>
         <motion.h2
           className={styles.title}
           variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}
         >
-          Every angle the model has to offer
+          Choose an inspection tool
         </motion.h2>
         <motion.p
           className={styles.description}
           variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
         >
-          Each tab is a different lens on the same trained network — pick one below to jump straight
-          in.
+          Explore the same trained network from different perspectives.
         </motion.p>
       </motion.div>
 
@@ -93,25 +87,22 @@ export function FeatureGrid() {
           <motion.div
             key={feature.tab}
             className={styles.gridItem}
-            style={{ perspective: '1000px' }}
-            initial={{ opacity: 0, y: 44, scale: 0.9 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
-            transition={{ type: 'spring', stiffness: 210, damping: 20, delay: i * 0.08 }}
+            transition={{ duration: 0.3, delay: i * 0.04 }}
           >
-            <TiltCard className={styles.tiltWrapper}>
-              <Link to={`/app?tab=${feature.tab}`} className={styles.card}>
-                <span className={styles.iconChip} aria-hidden="true">
-                  <feature.icon size={20} strokeWidth={1.75} />
-                </span>
-                <h3 className={styles.cardTitle}>{feature.title}</h3>
-                <p className={styles.cardDescription}>{feature.description}</p>
-                <span className={styles.cardLink}>
-                  Try it
-                  <ArrowRight size={14} strokeWidth={2} />
-                </span>
-              </Link>
-            </TiltCard>
+            <Link to={`/app?tab=${feature.tab}`} className={styles.card}>
+              <span className={styles.iconChip} aria-hidden="true">
+                <feature.icon size={20} strokeWidth={1.75} />
+              </span>
+              <h3 className={styles.cardTitle}>{feature.title}</h3>
+              <p className={styles.cardDescription}>{feature.description}</p>
+              <span className={styles.cardLink}>
+                Try it
+                <ArrowRight size={14} strokeWidth={2} />
+              </span>
+            </Link>
           </motion.div>
         ))}
       </div>

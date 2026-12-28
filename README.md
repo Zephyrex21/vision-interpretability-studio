@@ -112,7 +112,7 @@ vision-interpretability-studio/
 
 ## Design
 
-A claymorphism system where surfaces are distinguished through light-side highlights and dark-side shadows rather than hard borders. The same material language is used throughout the workbench so interaction state remains visually consistent. See `apps/web/src/styles/tokens.css` for the token system.
+A responsive light/dark design system with restrained shadows, shared surface tokens and a precomputed Grad-CAM++ homepage preview that does not require loading model weights. The six existing inspection tools remain available in a compact workbench. See `apps/web/src/styles/tokens.css` for the design tokens and [the v2 roadmap](docs/ROADMAP_V2.md) for planned improvements.
 
 ## License
 

@@ -1,6 +1,6 @@
 # Vision Interpretability Studio 2.0 — Phase 0
 
-Status: **approved technical direction / implementation pending**  
+Status: **technical direction established; UI/UX foundation prioritized by author**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -68,6 +68,10 @@ Introduce interfaces only when a second implementation needs them; do not abstra
 ## Explicitly deferred
 
 Vision Transformers, arbitrary model upload, heavyweight dataset hosting, authentication/cloud sync, paid backend/GPU, live feature synthesis, and broad UI redesign. Reconsider only after correctness, evaluation and a viable second model. Avoid an LLM chatbot: it does not improve the core evidence.
+
+## UI/UX priority adjustment
+
+The author requested the visual overhaul before correctness work. The initial UI pass is scoped to presentation, responsive navigation, a precomputed sample preview and performance-friendly decorative surfaces. Shared experiment state and export remain planned; all ML correctness and evaluation gates still apply.
 
 ## Next task — Phase 1
 
