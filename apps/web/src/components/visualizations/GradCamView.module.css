@@ -263,3 +263,48 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+.modeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  width: fit-content;
+  border: 1px solid var(--surface-panel-border);
+  background: var(--surface-raised);
+  border-radius: var(--radius-pill);
+}
+.segmented button {
+  padding: 8px 15px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.decisionSummary {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--space-3);
+}
+.decisionSummary p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

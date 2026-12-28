@@ -67,6 +67,14 @@ The FGSM sweep had 80% conditional attack success at ε=0.03 (8/10 initially cor
 
 [Robustness protocol and results](ml/robustness/README.md)
 
+## Explain the decision, not just the heatmap
+
+The default Grad-CAM workbench now presents a plain-English prediction summary, runner-up and score margin, original/heatmap toggle, plus an on-demand equal-area region masking experiment. It compares the chosen class score on the original crop, most highlighted 20% masked, and least highlighted 20% masked. Research mode shows signed score changes and exact grid cells.
+
+On an illustrative bundled English springer image (PIL/WASM offline pilot), covering high-activation cells reduced the selected class score from 82.39% to 0.22%, while the low-activation mask increased it to 97.87%. This is measured sensitivity, not proof of causality or independent test performance.
+
+[Decision evidence protocol and examples](ml/decision_evidence/README.md)
+
 ## The workbench
 
 | Module | Purpose |
@@ -145,7 +153,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-The repository includes 68 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+The repository includes 74 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
 
 ## Repository guide
 
@@ -170,7 +178,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps and local runtime profiling are implemented; upcoming work includes shared experiment state, report export and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide are implemented; upcoming work includes a unified experiment workspace, stronger multi-model comparison, counterfactual analysis, research dashboard and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 

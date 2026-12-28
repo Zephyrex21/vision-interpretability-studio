@@ -4,6 +4,7 @@ import { ProbabilityChart } from '../ui/ProbabilityChart';
 import { SAMPLE_IMAGES, sampleImageUrl } from '../../data/sampleImages';
 import { MODELS, MODEL_LABELS, supportsMethod, explainModel } from '../../lib/models/registry';
 import type { ModelId, ExplanationMethod, ModelPrediction } from '../../lib/models/registry';
+import { modelComparisonSummary, percent, points } from '../../lib/explanation/evidence';
 import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './ModelLabView.module.css';
 
@@ -94,6 +95,14 @@ export function ModelLabView() {
     }
   }
   const available = supportsMethod(model, method);
+  const insight = result
+    ? modelComparisonSummary(
+        result.predictions.resnet18,
+        result.predictions['pooled-mlp'],
+        MODEL_LABELS,
+        result.target,
+      )
+    : null;
   return (
     <section className={styles.lab}>
       <div>
@@ -236,14 +245,25 @@ export function ModelLabView() {
         </div>
         {result && (
           <>
-            <p className={styles.notice}>
-              Shared target: <strong>{MODEL_LABELS[result.target]}</strong> ·{' '}
-              {result.predictions.resnet18.predictedIndex ===
-              result.predictions['pooled-mlp'].predictedIndex
-                ? 'Top-1 agreement'
-                : 'Models disagree'}
-              . Scores are model probabilities, not calibrated certainty.
-            </p>
+            {insight && (
+              <article className={styles.completeness}>
+                <h3>
+                  {insight.agreement
+                    ? 'Both models chose the same class'
+                    : 'The models came to different conclusions'}
+                </h3>
+                <p>
+                  ResNet-18 chose <strong>{insight.firstLabel}</strong>; the pooled MLP chose{' '}
+                  <strong>{insight.secondLabel}</strong>.
+                </p>
+                <p>
+                  For the shared target <strong>{insight.targetLabel}</strong>, ResNet-18 scored{' '}
+                  {percent(insight.firstScore)} and the pooled MLP scored{' '}
+                  {percent(insight.secondScore)} — a difference of {points(insight.gap)}. Neither
+                  agreement nor a higher score establishes which model is correct on this image.
+                </p>
+              </article>
+            )}
             <div className={styles.cards}>
               {Object.values(MODELS).map((m) => {
                 const p = result.predictions[m.id];

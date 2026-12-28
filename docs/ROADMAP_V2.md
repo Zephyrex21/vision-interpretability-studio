@@ -1,6 +1,6 @@
-# Vision Interpretability Studio 2.0 — Phase 0
+# Vision Interpretability Studio — flagship roadmap
 
-Status: **UI/UX foundation and Phase 1 implemented; Phase 2 validation benchmark and Phase 3 Model Lab and Phase 4 robustness pilots available**
+Status: **Phases 0–4 foundations and Phase 5 decision evidence implemented; expanded roadmap below**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -44,8 +44,13 @@ Introduce interfaces only when a second implementation needs them; do not abstra
 | 2 — Scientific proof | Deterministic held-out subset (pilot 50–100, full target 500–1000 labeled examples if available); immutable split/seed and manifest; report accuracy, macro F1, confusion matrix, calibration (ECE/Brier), parity, explanation deletion/insertion AUC with consistent mask/baseline, random saliency baseline and stability; separate errors and OOD examples. Produce JSON + Markdown report. | Re-runnable CLI, pinned configuration, sample counts, hashes and limitations; no invented scores; compare methods for the same model, image and target; hold full runs until pilot valid. Validation used for checkpoint selection is explicitly not an independent test set. If no disjoint labeled test set exists, label results validation-only. |
 | 3 — Model and explanation extensibility | Add minimal model adapter and capability flags only after Phase 1; one lightweight additional classifier (MobileNetV3 preferred, verify artifact, license, label space and preprocessing first); Integrated Gradients with completeness check, then SmoothGrad if resources allow; synchronized image and target; compare models only on shared label space or clearly label differing class sets. | Original model remains supported; new adapter produces actual inference; unsupported methods disabled with reasons; reference parity and explanation tests; report model provenance. |
 | 4 — Robustness and runtime | FGSM epsilon sweep on owned/authorized test models; natural corruption curves; optional PGD only after pilot. Add latency/memory measurements, worker isolation where practical, model caching; evaluate quantization and hardware acceleration with measured parity/accuracy tradeoff; keep WASM fallback. | Record clean and perturbed accuracy and conditional attack success with denominators; measure cold/warm latency and artifact bytes on documented device; no unsupported performance claims. |
-| 5 — Product experience | Single shared experiment across tabs; comparison and report export; clear live vs precomputed and target vs prediction labels; accessible, responsive, premium interface; no visual redesign before correctness. | Verified primary flows, keyboard/mobile behavior, no overflow, loading/error/cancel states; no loss of existing capabilities. |
-| 6 — Release | Model cards, benchmark report, concise professional README, release notes, demo/case study, deployment smoke check. | CI green, tagged release and verified live version; every published metric traceable to a reproducible artifact. |
+| 5 — Intelligent explanation engine | Plain-English decision summary, Explore/Research detail, identical-crop equal-area masking experiments, honest confidence-change and model comparison summaries. | Actual target scores, flat-map handling, no causal or semantic claims, numerical and browser regression tests. |
+| 6 — Unified workbench | Shared image, target and experiment state; synchronized visualizations; history and report export. | Same input and target across supported tools, stale results invalidated, reproducible exports and accessible controls. |
+| 7 — Multi-model intelligence | Add a verified compact CNN; compare shared labels, model size, accuracy, disagreement and attributions; retain pooled MLP as baseline. | Model provenance/license, preprocessing and parity documented; same-manifest comparison. |
+| 8 — Counterfactual and reliability lab | Region selection/masking, corruption sweeps, prediction flips, evaluated uncertainty and distribution-shift indicators. | Real measured results and explicit limitations; no unsupported reliability claims. |
+| 9 — Research dashboard | Independent test data if available, class metrics and calibration, explanation faithfulness and experiment reports. | Manifest, denominators and methods traceable; label validation-only when independence unavailable. |
+| 10 — Premium experience | Refine analytical workspace, guided demos, responsive interactions, browser performance and accessibility. | Browser verification and real-device profiling; preserve working tools. |
+| 11 — Release | Model cards, benchmark report, demo/case study, deployment smoke check and versioned release. | CI green, verified deployment and evidence-backed claims. |
 
 ## Measurement contracts
 
@@ -97,4 +102,10 @@ Completed custom natural-corruption pilot on 50 balanced validation images (clea
 
 These are small validation pilots, not independent test data. Browser end-to-end timing/memory and actual speedup have not been measured. Quantization, hardware acceleration and workers are deferred pending browser profiling; WASM fallback and original weights are unchanged.
 
-Next: Phase 5, shared experiment state and report export.
+## Phase 5 — intelligent decision evidence
+
+The default Grad-CAM view now explains top and runner-up scores, confidence margin, the actual prediction vs alternate target, and original/heatmap view. Explore and Research modes keep the plain-language interpretation separate from exact mask indices and signed score changes. A user-triggered two-pass WASM test masks disjoint top/bottom 20% regions on the identical prepared input, retains the original target even if the top prediction flips, handles flat maps and reports contradictory or inconclusive results. Model Lab explains both models’ scores on the common target.
+
+A three-demo offline PIL/WASM pilot using actual TypeScript ranking and comparison helpers is in [decision evidence](../ml/decision_evidence/README.md). Springer's target score dropped from 82.39% to 0.22% on the highlighted mask. The parachute result showed little change. These are illustrative and not independent validation. The local Chromium executable could not launch; a browser E2E spec is committed for CI. No LLM, retraining, additional model download or paid service was added.
+
+Next: Phase 6, unified workbench, experiment state and report export.

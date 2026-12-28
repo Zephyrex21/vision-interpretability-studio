@@ -12,10 +12,11 @@ test('neural hero, theme and mobile layout work without downloading models', asy
   await expect(page.getByRole('heading', { name: /see beyond the prediction/i })).toBeVisible();
   await expect(page.getByTestId('neural-network-visual').locator('canvas')).toBeVisible();
   await expect(page.getByText('Illustrative neural signal flow')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Launch the Studio', exact: true })).toHaveAttribute(
-    'href',
-    '/app',
-  );
+  const launchLinks = page.getByRole('link', { name: 'Launch the Studio', exact: true });
+  await expect(launchLinks).toHaveCount(2);
+  for (const link of await launchLinks.all()) {
+    await expect(link).toHaveAttribute('href', '/app');
+  }
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg?v=2');
   await expect(page.getByTestId('rotating-headline')).toHaveText('the pixels.', {
     timeout: 7000,

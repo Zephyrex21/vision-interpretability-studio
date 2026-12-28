@@ -5,6 +5,8 @@ import {
   modelCanvasToTensor,
   MODEL_IMG_SIZE,
 } from './preprocess';
+import { planRegions, regionRects } from '../explanation/evidence';
+import type { RegionEvidence } from '../explanation/evidence';
 import classLabelsData from '../../data/classLabels.json';
 import fcWeightsData from '../../data/fcWeights.json';
 import stageMetadata from '../../data/stageMetadata.json';
@@ -149,9 +151,16 @@ export async function classifyWithGradCam(
   source: HTMLImageElement | HTMLCanvasElement,
   targetClassIdx?: number,
 ): Promise<InferenceResult> {
-  const session = await getSession();
-  const tensor = await imageToTensor(source);
+  return classifyModelCropWithGradCam(drawModelInputCanvas(source), targetClassIdx);
+}
 
+/** The crop has already been prepared; never crop an exact model input twice. */
+export async function classifyModelCropWithGradCam(
+  crop: HTMLCanvasElement,
+  targetClassIdx?: number,
+): Promise<InferenceResult> {
+  const session = await getSession();
+  const tensor = modelCanvasToTensor(crop);
   return runModel(session, tensor, [LOGITS_OUTPUT, ACTIVATION_OUTPUT], (outputs) => {
     const classification = classifyFromLogits(outputs[LOGITS_OUTPUT].data as Float32Array);
     const targetClassIndex = resolveTarget(classification, targetClassIdx);
@@ -163,6 +172,59 @@ export async function classifyWithGradCam(
     );
     return { classification, gradcam, targetClassIndex };
   });
+}
+
+/** Two equal-area perturbations on the exact same model input and target. */
+export async function testAttributionRegions(
+  crop: HTMLCanvasElement,
+  baseline: InferenceResult,
+  signal?: AbortSignal,
+): Promise<RegionEvidence | null> {
+  const plan = planRegions(baseline.gradcam);
+  if (!plan) return null;
+  if (crop.width !== MODEL_IMG_SIZE || crop.height !== MODEL_IMG_SIZE)
+    throw new Error('Expected exact model crop');
+  signal?.throwIfAborted();
+  const session = await getSession();
+  const target = baseline.targetClassIndex;
+  async function test(cells: number[]) {
+    signal?.throwIfAborted();
+    const masked = document.createElement('canvas');
+    masked.width = crop.width;
+    masked.height = crop.height;
+    const ctx = masked.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+    ctx.drawImage(crop, 0, 0);
+    ctx.fillStyle = 'rgb(127, 127, 127)';
+    for (const { x, y, w, h } of regionRects(plan!, cells, crop.width)) ctx.fillRect(x, y, w, h);
+    const classification = await runModel(
+      session,
+      modelCanvasToTensor(masked),
+      [LOGITS_OUTPUT],
+      (outputs) => classifyFromLogits(outputs[LOGITS_OUTPUT].data as Float32Array),
+    );
+    signal?.throwIfAborted();
+    if (!classification.probabilities.every(Number.isFinite))
+      throw new Error('Non-finite masked prediction');
+    return {
+      score: classification.probabilities[target],
+      prediction: classification.predictedLabel,
+      imageUrl: masked.toDataURL(),
+    };
+  }
+  const high = await test(plan.high);
+  const low = await test(plan.low);
+  return {
+    plan,
+    target: CLASS_LABELS[target],
+    original: {
+      score: baseline.classification.probabilities[target],
+      prediction: baseline.classification.predictedLabel,
+      imageUrl: crop.toDataURL(),
+    },
+    high,
+    low,
+  };
 }
 
 export interface StageActivationMap {

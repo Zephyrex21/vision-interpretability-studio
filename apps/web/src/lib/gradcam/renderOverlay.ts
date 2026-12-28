@@ -62,7 +62,7 @@ export function renderGradCamOverlay(
   canvas: HTMLCanvasElement,
   source: HTMLImageElement | HTMLCanvasElement,
   gradcam: GradCamResult,
-  opts: { size?: number; alpha?: number } = {},
+  opts: { size?: number; alpha?: number; exactCrop?: boolean } = {},
 ): void {
   const size = opts.size ?? 320;
   const alpha = opts.alpha ?? 0.5;
@@ -72,7 +72,7 @@ export function renderGradCamOverlay(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not acquire 2D canvas context');
 
-  const modelView = drawModelInputCanvas(source);
+  const modelView = opts.exactCrop ? source : drawModelInputCanvas(source);
   ctx.drawImage(modelView, 0, 0, size, size);
 
   const baseImageData = ctx.getImageData(0, 0, size, size);

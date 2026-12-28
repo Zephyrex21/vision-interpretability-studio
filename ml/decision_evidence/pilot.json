@@ -1,0 +1,160 @@
+{
+  "model_sha256": "adfef63498edaaa6b263aabcf647b5139dac1d0be25aaeaa38f9580f6ec09963",
+  "protocol": "PIL crop, same model/target, 5 top vs 5 bottom cells, gray 127/255. Actual TS ranking and summary functions invoked locally.",
+  "limitations": "Three bundled demonstration images, PIL not browser canvas; not independent validation or browser E2E.",
+  "records": [
+    {
+      "file": "sample_00_chain_saw.jpg",
+      "sha256": "a5a9589ac928a0035a2e0823df075eac2350d3918a5153d077552dcf8e10062b",
+      "plan": {
+        "width": 5,
+        "height": 5,
+        "high": [
+          19,
+          18,
+          14,
+          24,
+          13
+        ],
+        "low": [
+          4,
+          21,
+          0,
+          15,
+          20
+        ],
+        "coverage": 0.2,
+        "tiedBoundary": false
+      },
+      "observations": {
+        "target": "chain saw",
+        "original": {
+          "score": 0.9970345326448328,
+          "prediction": "chain saw",
+          "imageUrl": ""
+        },
+        "high": {
+          "score": 0.9645805561684562,
+          "prediction": "chain saw",
+          "imageUrl": ""
+        },
+        "low": {
+          "score": 0.9960895134954362,
+          "prediction": "chain saw",
+          "imageUrl": ""
+        }
+      },
+      "comparison": {
+        "highDrop": 0.0324539764763766,
+        "lowDrop": 0.0009450191493965976,
+        "gap": 0.03150895732698,
+        "highEffect": "fell",
+        "comparison": "high",
+        "highFlipped": false,
+        "lowFlipped": false
+      }
+    },
+    {
+      "file": "sample_01_parachute.jpg",
+      "sha256": "a8cf112ca56fac1d81655d583a610d44cfe43626b44c5a91677149da1806159f",
+      "plan": {
+        "width": 5,
+        "height": 5,
+        "high": [
+          23,
+          3,
+          2,
+          8,
+          7
+        ],
+        "low": [
+          14,
+          0,
+          15,
+          21,
+          20
+        ],
+        "coverage": 0.2,
+        "tiedBoundary": false
+      },
+      "observations": {
+        "target": "parachute",
+        "original": {
+          "score": 0.9999999554475663,
+          "prediction": "parachute",
+          "imageUrl": ""
+        },
+        "high": {
+          "score": 0.9993705794119563,
+          "prediction": "parachute",
+          "imageUrl": ""
+        },
+        "low": {
+          "score": 0.9998892579955054,
+          "prediction": "parachute",
+          "imageUrl": ""
+        }
+      },
+      "comparison": {
+        "highDrop": 0.0006293760356099742,
+        "lowDrop": 0.00011069745206082615,
+        "gap": 0.0005186785835491481,
+        "highEffect": "changed little",
+        "comparison": "similar",
+        "highFlipped": false,
+        "lowFlipped": false
+      }
+    },
+    {
+      "file": "sample_02_English_springer.jpg",
+      "sha256": "49fcc5d2c70fd2b9999261feceefa88d8d60a014ceb47dee0a730bf73626a750",
+      "plan": {
+        "width": 5,
+        "height": 5,
+        "high": [
+          17,
+          12,
+          11,
+          13,
+          16
+        ],
+        "low": [
+          21,
+          0,
+          4,
+          24,
+          20
+        ],
+        "coverage": 0.2,
+        "tiedBoundary": false
+      },
+      "observations": {
+        "target": "English springer",
+        "original": {
+          "score": 0.8238831607695045,
+          "prediction": "English springer",
+          "imageUrl": ""
+        },
+        "high": {
+          "score": 0.002153960445279908,
+          "prediction": "chain saw",
+          "imageUrl": ""
+        },
+        "low": {
+          "score": 0.9786825032858084,
+          "prediction": "English springer",
+          "imageUrl": ""
+        }
+      },
+      "comparison": {
+        "highDrop": 0.8217292003242246,
+        "lowDrop": -0.1547993425163039,
+        "gap": 0.9765285428405285,
+        "highEffect": "fell",
+        "comparison": "high",
+        "highFlipped": true,
+        "lowFlipped": false
+      }
+    }
+  ]
+}
