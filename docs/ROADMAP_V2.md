@@ -116,4 +116,12 @@ The last 50 completed runs are retained in memory and exportable as versioned JS
 
 Local verification: 77 web unit tests, TypeScript/Vite build and lint passed. The browser E2E regression for shared sample/target and JSON download is committed; CI must verify browser behavior. The pre-existing large lazy-loaded bundle warning remains. No performance measurements or new accuracy claims were made.
 
-Next: Phase 7, verified compact CNN and multi-model intelligence.
+## Phase 7 — multi-model intelligence
+
+Trained a new 13,858-parameter, three-convolution-layer CNN with global pooling and a linear classifier, from the original Imagenette training split (same 5,000 images as Pooled MLP). The CPU-only NumPy artifact is 130,104 bytes and has live JavaScript inference and class-specific 5×5 CAM; only compatible methods appear enabled. Model Lab shows common-manifest accuracy, macro F1, artifact size, warm host timings and per-image predictions/scores/elapsed time. Reports include the new model hash.
+
+On 500 manifest-verified validation images: CNN 57.2%, MLP 49.6%, ResNet-18 96.0% (ResNet metrics replay the existing frozen report). The JS CNN agreed with Python on 500/500 predictions; five-example max logit error 1.41e-6. A 30-image warm host profile measured p50 1.59 ms CNN, 0.46 ms MLP, 84.53 ms ResNet ONNX; actual runtime measurements are not browser latencies. Agreement counts, reproducible training and measured limitations are in [model card](../ml/compact_cnn/README.md).
+
+The compact model is a practical accuracy/size trade-off, not a replacement for ResNet or an independent test result. An 18-epoch pilot preceded the fixed 40-epoch training run; independent test data remains deferred. Local verification: 79 web unit tests, build and lint. Phase 7 browser E2E is committed for CI. No new dependencies or backend.
+
+Next: Phase 8, counterfactual and reliability lab.

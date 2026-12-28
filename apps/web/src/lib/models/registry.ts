@@ -2,7 +2,7 @@ import labels from '../../data/classLabels.json';
 import type { GradCamResult } from '../onnx/inference';
 
 export type ExplanationMethod = 'gradcam' | 'ig';
-export type ModelId = 'resnet18' | 'pooled-mlp';
+export type ModelId = 'resnet18' | 'pooled-mlp' | 'compact-cnn';
 export interface ModelPrediction {
   probabilities: number[];
   predictedIndex: number;
@@ -27,6 +27,16 @@ export const MODELS: Record<ModelId, ModelAdapter> = {
     predict: async (source) => {
       const { classifyWithGradCam } = await import('../onnx/inference');
       return prediction((await classifyWithGradCam(source)).classification.probabilities);
+    },
+  },
+  'compact-cnn': {
+    id: 'compact-cnn',
+    name: 'Compact CNN',
+    description: 'Three convolutional layers · local JavaScript',
+    methods: ['gradcam'],
+    predict: async (source) => {
+      const { classifyCompact } = await import('./compactCnn');
+      return prediction((await classifyCompact(source)).probabilities);
     },
   },
   'pooled-mlp': {
@@ -64,6 +74,10 @@ export async function explainModel(
   if (!Number.isInteger(target) || target < 0 || target >= labels.length)
     throw new Error('Invalid target');
   signal?.throwIfAborted();
+  if (id === 'compact-cnn' && method === 'gradcam') {
+    const { classifyCompact } = await import('./compactCnn');
+    return { map: (await classifyCompact(source, target)).map! };
+  }
   if (method === 'gradcam') {
     const { classifyWithGradCam } = await import('../onnx/inference');
     return { map: (await classifyWithGradCam(source, target)).gradcam };

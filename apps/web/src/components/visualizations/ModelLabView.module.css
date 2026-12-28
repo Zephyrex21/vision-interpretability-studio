@@ -103,3 +103,29 @@
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
+
+.benchmark {
+  display: grid;
+  gap: 12px;
+}
+.metric {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.accuracyTrack {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface-raised);
+}
+.accuracyTrack span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--accent-strong);
+}
+.benchmark a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}

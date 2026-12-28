@@ -125,7 +125,7 @@ export function WorkbenchShell() {
           </div>
           <h1 className={styles.title}>See inside the model</h1>
           <p className={styles.subtitle}>
-            Inspect your images locally with two vision classifiers. Choose a visualization to get
+            Inspect your images locally with three vision classifiers. Choose a visualization to get
             started.
           </p>
         </div>

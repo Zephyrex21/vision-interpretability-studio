@@ -1,0 +1,43 @@
+{
+  "count": 500,
+  "models": {
+    "resnet18": {
+      "accuracy": 0.96,
+      "macroF1": 0.9599831934574009,
+      "bytes": 44719522,
+      "p50Ms": 84.53291499999978,
+      "sha256": "adfef63498edaaa6b263aabcf647b5139dac1d0be25aaeaa38f9580f6ec09963"
+    },
+    "compact-cnn": {
+      "accuracy": 0.572,
+      "macroF1": 0.5679630756928279,
+      "bytes": 130104,
+      "p50Ms": 1.5942299999996976,
+      "sha256": "d5ae8eb532985cba8bebadbb7b1d2255da5ce226d249b53d036894c33ff2a4d4"
+    },
+    "pooled-mlp": {
+      "accuracy": 0.496,
+      "macroF1": 0.4917534396249457,
+      "bytes": 224390,
+      "p50Ms": 0.4573179999997592,
+      "sha256": "023b5115b38a4a2c116abc6705c826a3f0c3e4dcbe921b041519848e97398fb7"
+    }
+  },
+  "pairwise": {
+    "resnet18 / compact-cnn": {
+      "agreement_count": 285,
+      "disagreement_count": 215,
+      "count": 500
+    },
+    "resnet18 / pooled-mlp": {
+      "agreement_count": 251,
+      "disagreement_count": 249,
+      "count": 500
+    },
+    "compact-cnn / pooled-mlp": {
+      "agreement_count": 228,
+      "disagreement_count": 272,
+      "count": 500
+    }
+  }
+}

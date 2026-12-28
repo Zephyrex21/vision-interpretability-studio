@@ -55,7 +55,7 @@ const FEATURES = [
     tab: 'model-lab',
     icon: Network,
     title: 'Model Lab',
-    description: 'Compare two classifiers on one image and inspect live Integrated Gradients.',
+    description: 'Compare three classifiers on one image and inspect live Integrated Gradients.',
   },
 ] as const;
 

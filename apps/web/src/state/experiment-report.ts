@@ -15,6 +15,7 @@ export function experimentReport(history: Experiment[]) {
         'model_gradcam.onnx': 'adfef63498edaaa6b263aabcf647b5139dac1d0be25aaeaa38f9580f6ec09963',
         'tfjs/manifest.json': 'dfd6c089a3fc0aa0c61da0a0880b67489a6358a527cc471743a3fd9ea4e0ad71',
         'tfjs/weights.bin': 'dd8b0d6e8a4674f83e6a2b1e1d58e3702d4927aeaf19892244b2a0a7097ad3ed',
+        'compact-cnn.json': 'd5ae8eb532985cba8bebadbb7b1d2255da5ce226d249b53d036894c33ff2a4d4',
         'pooled-mlp.json': '023b5115b38a4a2c116abc6705c826a3f0c3e4dcbe921b041519848e97398fb7',
       },
       note: 'Scores are model outputs, not calibrated certainty. Browser interpolation may differ from PIL. Uploaded image names are included; image pixels are not included. Precomputed galleries are excluded.',

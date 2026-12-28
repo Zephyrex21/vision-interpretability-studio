@@ -87,14 +87,17 @@ A shared experiment toolbar keeps the selected sample or local upload across tab
 | **Adversarial Lab** | Examine prediction sensitivity under FGSM perturbations |
 | **Method Comparison** | Compare live Grad-CAM and Grad-CAM++ for the same target |
 | **Occlusion Analysis** | Measure confidence changes when regions are masked |
-| **Model Lab** | Compare ResNet-18 and Pooled MLP on a common crop and target; inspect live Integrated Gradients |
+| **Model Lab** | Compare ResNet-18, Compact CNN and Pooled MLP on a common crop and target; inspect CNN CAMs and ResNet Integrated Gradients |
 
 ### Multi-model comparison
 
 | Model | Accuracy on identical 500-image validation sample | Macro F1 |
 | :--- | ---: | ---: |
 | ResNet-18 | 96.0% | 0.9600 |
+| Compact CNN | 57.2% | 0.5680 |
 | Pooled MLP (compact baseline) | 49.6% | 0.4918 |
+
+The new **Compact CNN** is a 13,858-parameter convolutional classifier trained from scratch on the same 5,000 training files. Its 130.1 KB artifact achieved 57.2% on the frozen 500-image validation set, with 100% JavaScript/NumPy top-1 parity. It supports live class activation maps. A 30-image warm Node CPU/WASM benchmark measured p50 of 1.59 ms (CNN), 0.46 ms (MLP) and 84.53 ms (ResNet-18 ONNX); these are not browser timings. See the [model card and measured trade-offs](ml/compact_cnn/README.md).
 
 The Pooled MLP uses 320 pooled RGB/edge features and a 32-unit hidden layer, trained on 5,000 Imagenette training images. Its 224 KB JSON artifact is loaded on demand. It is intentionally a lightweight diagnostic baseline, not a competing high-accuracy CNN. See the [model card](ml/baseline/README.md).
 
@@ -155,7 +158,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-The repository includes 77 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+The repository includes 79 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
 
 ## Repository guide
 
@@ -170,6 +173,7 @@ ml/
   src/                 Python reference algorithms
   evaluation/          Reproducible evaluation, tests and results
   baseline/            Lightweight MLP training and model card
+  compact_cnn/         Compact CNN training, parity and three-model benchmark
 docs/                  Architecture and development roadmap
 .github/workflows/     Continuous integration
 ```
@@ -180,7 +184,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; upcoming work includes stronger multi-model comparison, counterfactual analysis, research dashboard and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; upcoming work includes counterfactual analysis, research dashboard and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 
