@@ -43,10 +43,16 @@ export function getSession(): Promise<ort.InferenceSession> {
     sessionPromise = ort.InferenceSession.create(MODEL_URL, {
       executionProviders: ['wasm'],
       graphOptimizationLevel: 'all',
-    }).then((session) => {
-      sessionReady = true;
-      return session;
-    });
+    })
+      .then((session) => {
+        sessionReady = true;
+        return session;
+      })
+      .catch((error: unknown) => {
+        sessionPromise = null;
+        sessionReady = false;
+        throw error;
+      });
   }
   return sessionPromise;
 }

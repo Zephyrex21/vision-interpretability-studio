@@ -1,5 +1,10 @@
-import { getSession } from './session';
-import { drawModelInputCanvas, imageToTensor, MODEL_IMG_SIZE } from './preprocess';
+import { getSession, ort } from './session';
+import {
+  drawModelInputCanvas,
+  imageToTensor,
+  modelCanvasToTensor,
+  MODEL_IMG_SIZE,
+} from './preprocess';
 import classLabelsData from '../../data/classLabels.json';
 import fcWeightsData from '../../data/fcWeights.json';
 import stageMetadata from '../../data/stageMetadata.json';
@@ -51,8 +56,8 @@ function softmax(logits: Float32Array | number[]): number[] {
  * This model's architecture ends in Global-Average-Pool -> single Linear
  * layer. For that specific architecture, Grad-CAM's channel weighting
  * (normally "global-average-pool the gradient of the class score w.r.t.
- * each activation channel") is mathematically identical to that Linear
- * layer's own weight row for the target class — this is the classic CAM
+ * each activation channel") is proportional to that Linear
+ * layer's own weight row (by 1 / spatial size) for the target class — this is the classic CAM
  * result (Zhou et al. 2016), and the Grad-CAM paper (Selvaraju et al.
  * 2017, Sec. 3) proves Grad-CAM reduces exactly to CAM for this
  * architecture. So we get an exact result with zero backpropagation,
@@ -96,17 +101,44 @@ function computeCAM(
 export interface InferenceResult {
   classification: ClassificationResult;
   gradcam: GradCamResult;
+  targetClassIndex: number;
 }
 
-function classifyFromLogits(logits: Float32Array, targetClassIdx?: number): ClassificationResult {
+function classifyFromLogits(logits: Float32Array): ClassificationResult {
   const probabilities = softmax(logits);
-  const predictedIndex = targetClassIdx ?? probabilities.indexOf(Math.max(...probabilities));
+  const predictedIndex = probabilities.indexOf(Math.max(...probabilities));
   return {
     predictedIndex,
     predictedLabel: CLASS_LABELS[predictedIndex],
     confidence: probabilities[predictedIndex],
     probabilities,
   };
+}
+
+/** Resolve an explanation target independently of the actual top-1 prediction. */
+function resolveTarget(classification: ClassificationResult, targetClassIdx?: number) {
+  const target = targetClassIdx ?? classification.predictedIndex;
+  if (!Number.isInteger(target) || target < 0 || target >= CLASS_LABELS.length) {
+    throw new Error('Invalid explanation target');
+  }
+  return target;
+}
+
+/** Fetch only the outputs needed and release tensors on every path. */
+async function runModel<T>(
+  session: ort.InferenceSession,
+  tensor: ort.Tensor,
+  names: string[],
+  consume: (outputs: ort.InferenceSession.ReturnType) => T,
+): Promise<T> {
+  let outputs: ort.InferenceSession.ReturnType | undefined;
+  try {
+    outputs = await session.run({ [session.inputNames[0]]: tensor }, names);
+    return consume(outputs);
+  } finally {
+    tensor.dispose();
+    if (outputs) Object.values(outputs).forEach((value) => value.dispose());
+  }
 }
 
 /**
@@ -120,19 +152,17 @@ export async function classifyWithGradCam(
   const session = await getSession();
   const tensor = await imageToTensor(source);
 
-  const outputs = await session.run({ [session.inputNames[0]]: tensor });
-
-  const logits = outputs[LOGITS_OUTPUT].data as Float32Array;
-  const classification = classifyFromLogits(logits, targetClassIdx);
-
-  const activationTensor = outputs[ACTIVATION_OUTPUT];
-  const gradcam = computeCAM(
-    activationTensor.data as Float32Array,
-    activationTensor.dims,
-    classification.predictedIndex,
-  );
-
-  return { classification, gradcam };
+  return runModel(session, tensor, [LOGITS_OUTPUT, ACTIVATION_OUTPUT], (outputs) => {
+    const classification = classifyFromLogits(outputs[LOGITS_OUTPUT].data as Float32Array);
+    const targetClassIndex = resolveTarget(classification, targetClassIdx);
+    const activationTensor = outputs[ACTIVATION_OUTPUT];
+    const gradcam = computeCAM(
+      activationTensor.data as Float32Array,
+      activationTensor.dims,
+      targetClassIndex,
+    );
+    return { classification, gradcam, targetClassIndex };
+  });
 }
 
 export interface StageActivationMap {
@@ -196,21 +226,23 @@ export async function classifyWithLayerActivations(
   const session = await getSession();
   const tensor = await imageToTensor(source);
 
-  const outputs = await session.run({ [session.inputNames[0]]: tensor });
-
-  const logits = outputs[LOGITS_OUTPUT].data as Float32Array;
-  const classification = classifyFromLogits(logits);
-
-  const stages: StageActivationMap[] = STAGES.map((stage) => {
-    const tensorOut = outputs[stage.name];
-    const { energy, height, width } = computeEnergyMap(
-      tensorOut.data as Float32Array,
-      tensorOut.dims,
-    );
-    return { label: stage.label, energy, height, width };
-  });
-
-  return { classification, stages };
+  return runModel(
+    session,
+    tensor,
+    [LOGITS_OUTPUT, ...STAGES.map((stage) => stage.name)],
+    (outputs) => {
+      const classification = classifyFromLogits(outputs[LOGITS_OUTPUT].data as Float32Array);
+      const stages = STAGES.map((stage) => {
+        const tensorOut = outputs[stage.name];
+        const { energy, height, width } = computeEnergyMap(
+          tensorOut.data as Float32Array,
+          tensorOut.dims,
+        );
+        return { label: stage.label, energy, height, width };
+      });
+      return { classification, stages };
+    },
+  );
 }
 
 export interface OcclusionResult {
@@ -263,17 +295,25 @@ export async function computeOcclusionSensitivity(
   source: HTMLImageElement | HTMLCanvasElement,
   onProgress?: (done: number, total: number) => void,
   gridSize: number = OCCLUSION_GRID_SIZE,
+  signal?: AbortSignal,
 ): Promise<OcclusionResult> {
+  if (!Number.isInteger(gridSize) || gridSize < 1 || gridSize > MODEL_IMG_SIZE) {
+    throw new Error('Invalid occlusion grid size');
+  }
+  signal?.throwIfAborted();
   const session = await getSession();
-  const inputName = session.inputNames[0];
+  signal?.throwIfAborted();
 
   // Establish the model's own view of the image once (center-cropped,
   // resized to MODEL_IMG_SIZE) — every occlusion patch is placed in this
   // exact pixel space, and the baseline classification comes from it too.
   const baseCanvas = drawModelInputCanvas(source, MODEL_IMG_SIZE);
-  const baseTensor = await imageToTensor(baseCanvas);
-  const baseOutputs = await session.run({ [inputName]: baseTensor });
-  const classification = classifyFromLogits(baseOutputs[LOGITS_OUTPUT].data as Float32Array);
+  const classification = await runModel(
+    session,
+    modelCanvasToTensor(baseCanvas),
+    [LOGITS_OUTPUT],
+    (outputs) => classifyFromLogits(outputs[LOGITS_OUTPUT].data as Float32Array),
+  );
   const targetIdx = classification.predictedIndex;
 
   const patchSize = MODEL_IMG_SIZE / gridSize;
@@ -288,15 +328,20 @@ export async function computeOcclusionSensitivity(
 
   for (let row = 0; row < gridSize; row++) {
     for (let col = 0; col < gridSize; col++) {
+      signal?.throwIfAborted();
       // Redraw the pristine base image fully each time, then cover just
       // this one cell — never cumulative across iterations.
       ctx.drawImage(baseCanvas, 0, 0);
       ctx.fillStyle = OCCLUSION_FILL;
       ctx.fillRect(col * patchSize, row * patchSize, patchSize, patchSize);
 
-      const tensor = await imageToTensor(occludedCanvas);
-      const outputs = await session.run({ [inputName]: tensor });
-      const probs = softmax(outputs[LOGITS_OUTPUT].data as Float32Array);
+      const probs = await runModel(
+        session,
+        modelCanvasToTensor(occludedCanvas),
+        [LOGITS_OUTPUT],
+        (outputs) => softmax(outputs[LOGITS_OUTPUT].data as Float32Array),
+      );
+      signal?.throwIfAborted();
 
       const idx = row * gridSize + col;
       occludedConfidences[idx] = probs[targetIdx];
@@ -314,4 +359,12 @@ export async function computeOcclusionSensitivity(
 }
 
 // Exported for unit testing the math in isolation, without a real session.
-export const __internal = { computeCAM, computeEnergyMap, computeOcclusionMap, softmax };
+export const __internal = {
+  computeCAM,
+  computeEnergyMap,
+  computeOcclusionMap,
+  softmax,
+  classifyFromLogits,
+  resolveTarget,
+  runModel,
+};

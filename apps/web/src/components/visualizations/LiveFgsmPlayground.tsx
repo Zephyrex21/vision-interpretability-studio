@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { CloudDownload, Loader2, SlidersHorizontal, Sparkles, Upload } from 'lucide-react';
 import { InfoTip } from '../ui/InfoTip';
+import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './LiveFgsmPlayground.module.css';
 
 type Status = 'idle' | 'loading-engine' | 'running' | 'ready' | 'error';
@@ -29,6 +30,7 @@ const STATUS_COPY: Record<Status, string> = {
 };
 
 export function LiveFgsmPlayground() {
+  const beginRequest = useLatestRequest();
   const [status, setStatus] = useState<Status>('idle');
   const [result, setResult] = useState<LiveResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -40,43 +42,55 @@ export function LiveFgsmPlayground() {
   const loadedImageRef = useRef<HTMLImageElement | null>(null);
   const lastRunEpsilonRef = useRef<number>(DEFAULT_EPSILON);
 
-  const runAttack = useCallback(async (img: HTMLImageElement, eps: number) => {
-    setErrorMessage(null);
-    try {
-      // Dynamic import — merely opening the Adversarial tab (to see the
-      // precomputed gallery above) must not trigger downloading
-      // @tensorflow/tfjs or the ~43MB weight file. Only actually using
-      // this playground should.
-      const [{ runLiveFgsm }, { isTfjsReady }] = await Promise.all([
-        import('../../lib/tfjs/liveInference'),
-        import('../../lib/tfjs/model'),
-      ]);
+  const runAttack = useCallback(
+    async (img: HTMLImageElement, eps: number, signal = beginRequest()) => {
+      if (signal.aborted) return;
+      setErrorMessage(null);
+      setStatus('loading-engine');
+      try {
+        // Dynamic import — merely opening the Adversarial tab (to see the
+        // precomputed gallery above) must not trigger downloading
+        // @tensorflow/tfjs or the ~43MB weight file. Only actually using
+        // this playground should.
+        const [{ runLiveFgsm }, { isTfjsReady }] = await Promise.all([
+          import('../../lib/tfjs/liveInference'),
+          import('../../lib/tfjs/model'),
+        ]);
 
-      setStatus(isTfjsReady() ? 'running' : 'loading-engine');
+        if (signal.aborted) return;
+        setStatus(isTfjsReady() ? 'running' : 'loading-engine');
 
-      const outcome = await runLiveFgsm(img, eps);
-      lastRunEpsilonRef.current = eps;
+        const outcome = await runLiveFgsm(img, eps);
+        if (signal.aborted) return;
+        lastRunEpsilonRef.current = eps;
 
-      setResult({
-        cleanLabel: outcome.clean.predictedLabel,
-        cleanConfidence: outcome.clean.confidence,
-        adversarialLabel: outcome.adversarial.predictedLabel,
-        adversarialConfidence: outcome.adversarial.confidence,
-        cleanCanvasUrl: outcome.cleanCanvas.toDataURL(),
-        adversarialCanvasUrl: outcome.adversarialCanvas.toDataURL(),
-        flipped: outcome.clean.predictedLabel !== outcome.adversarial.predictedLabel,
-      });
-      setStatus('ready');
-    } catch (err) {
-      console.error(err);
-      setErrorMessage(err instanceof Error ? err.message : 'Something went wrong');
-      setStatus('error');
-    }
-  }, []);
+        setResult({
+          cleanLabel: outcome.clean.predictedLabel,
+          cleanConfidence: outcome.clean.confidence,
+          adversarialLabel: outcome.adversarial.predictedLabel,
+          adversarialConfidence: outcome.adversarial.confidence,
+          cleanCanvasUrl: outcome.cleanCanvas.toDataURL(),
+          adversarialCanvasUrl: outcome.adversarialCanvas.toDataURL(),
+          flipped: outcome.clean.predictedLabel !== outcome.adversarial.predictedLabel,
+        });
+        setStatus('ready');
+      } catch (err) {
+        if (signal.aborted) return;
+        console.error(err);
+        setErrorMessage(err instanceof Error ? err.message : 'Something went wrong');
+        setStatus('error');
+      }
+    },
+    [beginRequest],
+  );
 
   const handleFile = useCallback(
     async (file: File) => {
+      const signal = beginRequest();
       setErrorMessage(null);
+      setStatus('loading-engine');
+      setResult(null);
+      loadedImageRef.current = null;
       const url = URL.createObjectURL(file);
       try {
         const img = new Image();
@@ -85,9 +99,11 @@ export function LiveFgsmPlayground() {
           img.onerror = () => reject(new Error('Could not load that image'));
           img.src = url;
         });
+        if (signal.aborted) return;
         loadedImageRef.current = img;
-        await runAttack(img, epsilon);
+        await runAttack(img, epsilon, signal);
       } catch (err) {
+        if (signal.aborted) return;
         console.error(err);
         setErrorMessage(err instanceof Error ? err.message : 'Something went wrong');
         setStatus('error');
@@ -95,7 +111,7 @@ export function LiveFgsmPlayground() {
         URL.revokeObjectURL(url);
       }
     },
-    [epsilon, runAttack],
+    [epsilon, runAttack, beginRequest],
   );
 
   const isBusy = status === 'loading-engine' || status === 'running';

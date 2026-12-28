@@ -11,6 +11,7 @@ import { HeatmapLegend } from '../ui/HeatmapLegend';
 import { InfoTip } from '../ui/InfoTip';
 import { SectionHeader } from '../ui/SectionHeader';
 import { SampleStrip } from '../ui/SampleStrip';
+import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './LayersView.module.css';
 
 const STAGE_CAPTIONS: Record<string, string> = {
@@ -24,6 +25,7 @@ const STAGE_CAPTIONS: Record<string, string> = {
 type Status = 'loading-model' | 'running' | 'ready' | 'error';
 
 export function LayersView() {
+  const beginRequest = useLatestRequest();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [stages, setStages] = useState<StageActivationMap[]>([]);
@@ -33,18 +35,23 @@ export function LayersView() {
   const [activeSample, setActiveSample] = useState(SAMPLE_IMAGES[0].filename);
 
   const loadAndScrub = async (filename: string) => {
+    const signal = beginRequest();
+    setStages([]);
     // See the comment in GradCamView.tsx — isSessionReady() distinguishes
     // the one-time ~43MB model download from a normal, fast forward pass.
     setStatus(isSessionReady() ? 'running' : 'loading-model');
     try {
       const img = await loadImageElement(sampleImageUrl(filename));
-      imgRef.current = img;
+      if (signal.aborted) return;
       const result = await classifyWithLayerActivations(img);
+      if (signal.aborted) return;
+      imgRef.current = img;
       setStages(result.stages);
       setPredictedLabel(result.classification.predictedLabel);
       setActiveStage(0);
       setStatus('ready');
     } catch (err) {
+      if (signal.aborted) return;
       console.error(err);
       setStatus('error');
     }

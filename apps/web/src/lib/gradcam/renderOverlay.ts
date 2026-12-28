@@ -1,3 +1,4 @@
+import { drawModelInputCanvas } from '../image/preprocess';
 import type { GradCamResult } from '../onnx/inference';
 
 // Mirrors --heat-low / --heat-high from styles/tokens.css (dark theme values).
@@ -71,13 +72,8 @@ export function renderGradCamOverlay(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not acquire 2D canvas context');
 
-  const srcWidth = 'naturalWidth' in source ? source.naturalWidth : source.width;
-  const srcHeight = 'naturalHeight' in source ? source.naturalHeight : source.height;
-  const cropSize = Math.min(srcWidth, srcHeight);
-  const cropX = (srcWidth - cropSize) / 2;
-  const cropY = (srcHeight - cropSize) / 2;
-
-  ctx.drawImage(source, cropX, cropY, cropSize, cropSize, 0, 0, size, size);
+  const modelView = drawModelInputCanvas(source);
+  ctx.drawImage(modelView, 0, 0, size, size);
 
   const baseImageData = ctx.getImageData(0, 0, size, size);
   const upsampled = upsampleBilinear(gradcam.cam, gradcam.height, gradcam.width, size);

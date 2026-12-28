@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CloudDownload, ScanSearch, Upload } from 'lucide-react';
 import { computeOcclusionSensitivity, CLASS_LABELS } from '../../lib/onnx/inference';
 import type { ClassificationResult } from '../../lib/onnx/inference';
-import { drawModelInputCanvas, loadImageElement } from '../../lib/onnx/preprocess';
+import { loadImageElement } from '../../lib/onnx/preprocess';
 import { isSessionReady } from '../../lib/onnx/session';
 import { renderGradCamOverlay } from '../../lib/gradcam/renderOverlay';
 import { SAMPLE_IMAGES } from '../../data/sampleImages';
@@ -12,11 +12,13 @@ import { InfoTip } from '../ui/InfoTip';
 import { ProbabilityChart } from '../ui/ProbabilityChart';
 import { SectionHeader } from '../ui/SectionHeader';
 import { SampleStrip } from '../ui/SampleStrip';
+import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './OcclusionView.module.css';
 
 type Status = 'idle' | 'loading-model' | 'running' | 'ready' | 'error';
 
 export function OcclusionView() {
+  const beginRequest = useLatestRequest();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -24,37 +26,52 @@ export function OcclusionView() {
   const [progress, setProgress] = useState({ done: 0, total: 64 });
   const [activeSampleFilename, setActiveSampleFilename] = useState<string | null>(null);
 
-  const runOcclusion = useCallback(async (imageUrl: string) => {
-    setStatus(isSessionReady() ? 'running' : 'loading-model');
-    setErrorMessage(null);
-    setProgress({ done: 0, total: 64 });
-    try {
-      const img = await loadImageElement(imageUrl);
-      const result = await computeOcclusionSensitivity(img, (done, total) => {
-        setStatus('running');
-        setProgress({ done, total });
-      });
-      setClassification(result.classification);
+  const runOcclusion = useCallback(
+    async (imageUrl: string) => {
+      const signal = beginRequest();
+      setClassification(null);
+      setStatus(isSessionReady() ? 'running' : 'loading-model');
+      setErrorMessage(null);
+      setProgress({ done: 0, total: 64 });
+      try {
+        const img = await loadImageElement(imageUrl);
+        if (signal.aborted) return;
+        const result = await computeOcclusionSensitivity(
+          img,
+          (done, total) => {
+            if (signal.aborted) return;
+            setStatus('running');
+            setProgress({ done, total });
+          },
+          undefined,
+          signal,
+        );
+        if (signal.aborted) return;
+        setClassification(result.classification);
 
-      const canvas = canvasRef.current;
-      if (canvas) {
-        // The model's own center-cropped view — occlusion patches were
-        // placed in this exact pixel space, so the heatmap must be drawn
-        // over it, not the original (possibly differently-cropped) photo.
-        const modelView = drawModelInputCanvas(img);
-        renderGradCamOverlay(canvas, modelView, {
-          cam: result.sensitivity,
-          height: result.gridSize,
-          width: result.gridSize,
-        });
+        const canvas = canvasRef.current;
+        if (canvas) {
+          // The model's own center-cropped view — occlusion patches were
+          // placed in this exact pixel space, so the heatmap must be drawn
+          // over it, not the original (possibly differently-cropped) photo.
+          renderGradCamOverlay(canvas, img, {
+            cam: result.sensitivity,
+            height: result.gridSize,
+            width: result.gridSize,
+          });
+        }
+        setStatus('ready');
+      } catch (err) {
+        if (signal.aborted) return;
+        console.error(err);
+        setErrorMessage(err instanceof Error ? err.message : 'Occlusion sweep failed');
+        setStatus('error');
+      } finally {
+        if (imageUrl.startsWith('blob:')) URL.revokeObjectURL(imageUrl);
       }
-      setStatus('ready');
-    } catch (err) {
-      console.error(err);
-      setErrorMessage(err instanceof Error ? err.message : 'Occlusion sweep failed');
-      setStatus('error');
-    }
-  }, []);
+    },
+    [beginRequest],
+  );
 
   const handleSelectSample = useCallback(
     (filename: string) => {

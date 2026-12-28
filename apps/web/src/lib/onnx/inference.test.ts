@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { __internal } from './inference';
 
 const { computeCAM, computeEnergyMap, computeOcclusionMap, softmax } = __internal;
@@ -166,5 +166,43 @@ describe('computeOcclusionMap', () => {
     const result = computeOcclusionMap(baseConfidence, occludedConfidences);
     expect(result.length).toBe(64);
     expect(result.every((v) => Number.isFinite(v))).toBe(true);
+  });
+});
+
+describe('prediction and explanation target', () => {
+  it('keeps the argmax prediction even when explaining a different class', () => {
+    const prediction = __internal.classifyFromLogits(new Float32Array([1, 5, 0]));
+    expect(prediction.predictedIndex).toBe(1);
+    expect(prediction.confidence).toBe(prediction.probabilities[1]);
+    expect(__internal.resolveTarget(prediction, 0)).toBe(0);
+    expect(__internal.resolveTarget(prediction)).toBe(1);
+    expect(() => __internal.resolveTarget(prediction, -1)).toThrow();
+  });
+});
+
+describe('inference cleanup', () => {
+  it('disposes input and returned outputs even when processing fails', async () => {
+    const input = { dispose: vi.fn() };
+    const output = { dispose: vi.fn() };
+    const session = { inputNames: ['input'], run: vi.fn().mockResolvedValue({ logits: output }) };
+    await expect(
+      __internal.runModel(session as never, input as never, ['logits'], () => {
+        throw new Error('processing failure');
+      }),
+    ).rejects.toThrow('processing failure');
+    expect(input.dispose).toHaveBeenCalledOnce();
+    expect(output.dispose).toHaveBeenCalledOnce();
+    expect(session.run).toHaveBeenCalledWith({ input }, ['logits']);
+  });
+  it('disposes input when the runtime rejects', async () => {
+    const input = { dispose: vi.fn() };
+    const session = {
+      inputNames: ['input'],
+      run: vi.fn().mockRejectedValue(new Error('runtime failure')),
+    };
+    await expect(
+      __internal.runModel(session as never, input as never, ['logits'], () => null),
+    ).rejects.toThrow('runtime failure');
+    expect(input.dispose).toHaveBeenCalledOnce();
   });
 });

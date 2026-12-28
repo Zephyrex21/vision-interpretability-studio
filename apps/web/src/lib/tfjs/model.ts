@@ -44,26 +44,55 @@ export function isTfjsReady(): boolean {
 /** Lazily fetches and caches the TF.js weight tensors (~43MB, one-time). */
 export function getWeights(): Promise<WeightMap> {
   if (!weightsPromise) {
-    weightsPromise = loadWeights().then((w) => {
-      weightsReady = true;
-      return w;
-    });
+    weightsPromise = loadWeights()
+      .then((w) => {
+        weightsReady = true;
+        return w;
+      })
+      .catch((error: unknown) => {
+        weightsPromise = null;
+        weightsReady = false;
+        throw error;
+      });
   }
   return weightsPromise;
 }
 
 async function loadWeights(): Promise<WeightMap> {
   const [manifestRes, binRes] = await Promise.all([fetch(MANIFEST_URL), fetch(WEIGHTS_URL)]);
+  if (!manifestRes.ok || !binRes.ok) throw new Error('Could not download TF.js weights');
   const manifest: ManifestEntry[] = await manifestRes.json();
+  if (!Array.isArray(manifest)) throw new Error('Invalid TF.js weight manifest');
+  const required = [
+    'input_mean',
+    'input_std',
+    'fc_kernel',
+    'fc_bias',
+    ...Array.from({ length: 20 }, (_, i) => [`conv${i}_kernel`, `conv${i}_bias`]).flat(),
+  ];
+  if (!required.every((name) => manifest.some((entry) => entry.name === name))) {
+    throw new Error('Incomplete TF.js weight manifest');
+  }
   const buffer = await binRes.arrayBuffer();
 
-  const weights: WeightMap = {};
-  for (const entry of manifest) {
-    const slice = buffer.slice(entry.byteOffset, entry.byteOffset + entry.byteLength);
-    const floatArray = new Float32Array(slice);
-    weights[entry.name] = tf.tensor(Array.from(floatArray), entry.shape, 'float32');
-  }
-  return weights;
+  // Dispose any partially constructed tensors if the manifest is invalid.
+  return tf.tidy(() => {
+    const weights: WeightMap = {};
+    for (const entry of manifest) {
+      if (
+        entry.byteOffset < 0 ||
+        entry.byteLength <= 0 ||
+        entry.byteOffset + entry.byteLength > buffer.byteLength ||
+        entry.byteLength !== entry.shape.reduce((a, b) => a * b, 1) * 4
+      ) {
+        throw new Error('Invalid TF.js weight manifest entry: ' + entry.name);
+      }
+      if (weights[entry.name]) throw new Error('Duplicate weight: ' + entry.name);
+      const floatArray = new Float32Array(buffer, entry.byteOffset, entry.byteLength / 4);
+      weights[entry.name] = tf.tensor(floatArray, entry.shape, 'float32');
+    }
+    return weights;
+  });
 }
 
 function convBiasReLU(
@@ -135,7 +164,7 @@ export function headForward(activation: tf.Tensor4D, w: WeightMap): tf.Tensor2D 
 }
 
 export function fullForward(pixelValues: tf.Tensor4D, w: WeightMap): tf.Tensor2D {
-  return headForward(featuresForward(pixelValues, w), w);
+  return tf.tidy(() => headForward(featuresForward(pixelValues, w), w));
 }
 
 export { tf };

@@ -12,11 +12,13 @@ import { InfoTip } from '../ui/InfoTip';
 import { ProbabilityChart } from '../ui/ProbabilityChart';
 import { SectionHeader } from '../ui/SectionHeader';
 import { SampleStrip } from '../ui/SampleStrip';
+import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './GradCamView.module.css';
 
 type Status = 'idle' | 'loading-model' | 'running' | 'ready' | 'error';
 
 export function GradCamView() {
+  const beginRequest = useLatestRequest();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -25,30 +27,45 @@ export function GradCamView() {
   const [activeSampleFilename, setActiveSampleFilename] = useState<string | null>(null);
   const [selectedClassOverride, setSelectedClassOverride] = useState<number | null>(null);
 
-  const runInference = useCallback(async (imageUrl: string, targetClassIdx?: number) => {
-    // isSessionReady() tells us whether the ~43MB model has already been
-    // downloaded and initialized in this page load. First-ever inference
-    // triggers that one-time download; every call after reuses the cached
-    // session. These are very different wait times and deserve different
-    // messages rather than one generic "loading" label.
-    setStatus(isSessionReady() ? 'running' : 'loading-model');
-    setErrorMessage(null);
-    try {
-      const img = await loadImageElement(imageUrl);
-      const result = await classifyWithGradCam(img, targetClassIdx);
-      setClassification(result.classification);
+  const runInference = useCallback(
+    async (imageUrl: string, targetClassIdx?: number) => {
+      const signal = beginRequest();
+      setClassification(null);
+      // isSessionReady() tells us whether the ~43MB model has already been
+      // downloaded and initialized in this page load. First-ever inference
+      // triggers that one-time download; every call after reuses the cached
+      // session. These are very different wait times and deserve different
+      // messages rather than one generic "loading" label.
+      setStatus(isSessionReady() ? 'running' : 'loading-model');
+      setErrorMessage(null);
+      try {
+        const img = await loadImageElement(imageUrl);
+        if (signal.aborted) return;
+        const result = await classifyWithGradCam(img, targetClassIdx);
+        if (signal.aborted) return;
+        setClassification(result.classification);
 
-      const canvas = canvasRef.current;
-      if (canvas) {
-        renderGradCamOverlay(canvas, img, result.gradcam);
+        const canvas = canvasRef.current;
+        if (canvas) {
+          renderGradCamOverlay(canvas, img, result.gradcam);
+        }
+        setStatus('ready');
+      } catch (err) {
+        if (signal.aborted) return;
+        console.error(err);
+        setErrorMessage(err instanceof Error ? err.message : 'Inference failed');
+        setStatus('error');
       }
-      setStatus('ready');
-    } catch (err) {
-      console.error(err);
-      setErrorMessage(err instanceof Error ? err.message : 'Inference failed');
-      setStatus('error');
-    }
-  }, []);
+    },
+    [beginRequest],
+  );
+
+  useEffect(
+    () => () => {
+      if (activeSource?.startsWith('blob:')) URL.revokeObjectURL(activeSource);
+    },
+    [activeSource],
+  );
 
   const handleSelectSample = useCallback(
     (filename: string) => {
@@ -94,12 +111,13 @@ export function GradCamView() {
       <SectionHeader
         icon={Flame}
         eyebrow="Grad-CAM · exact, forward-only"
-        title="See exactly where the model looked"
+        title="Explore class activation regions"
         description={
           <>
             Upload any photo — or pick a sample below — and watch a real ResNet-18 forward pass
-            highlight the exact pixels that drove its answer. This isn't an approximation layered on
-            top; it's the network's own attention, mathematically exact for this architecture.
+            highlight coarse regions associated with a chosen class. For this architecture,
+            normalized CAM matches Grad-CAM at the final layer; the 5×5 map is upsampled, not
+            pixel-exact evidence.
           </>
         }
       />
@@ -142,9 +160,7 @@ export function GradCamView() {
               key={classification.predictedLabel + classification.confidence}
             >
               <div className={styles.resultHeader}>
-                <span className={styles.resultLabel}>
-                  {selectedClassOverride !== null ? 'Attention for' : 'Prediction'}
-                </span>
+                <span className={styles.resultLabel}>Prediction</span>
                 <span className={styles.resultConfidenceChip}>
                   <InfoTip definition="How sure the model is about this answer. A very confident, correct prediction on an easy example is normal — it doesn't mean the result is faked.">
                     {`${(classification.confidence * 100).toFixed(1)}% confident`}
@@ -153,8 +169,8 @@ export function GradCamView() {
               </div>
               <p className={styles.resultValue}>{classification.predictedLabel}</p>
               <p className={styles.caption}>
-                Heatmap shows the exact region driving this classification — computed as a real
-                forward pass through the trained weights, not an approximation.
+                Explaining: {CLASS_LABELS[selectedClassOverride ?? classification.predictedIndex]}.
+                The heatmap is a normalized class activation map, not proof of causality.
               </p>
               <p className={styles.chartLabel}>Top 5 of 10 classes</p>
               <ProbabilityChart
@@ -162,7 +178,7 @@ export function GradCamView() {
                 labels={CLASS_LABELS}
               />
               <HeatmapLegend
-                label="low attention → high attention"
+                label="low activation → high activation"
                 className={styles.legendSpacing}
               />
             </motion.div>

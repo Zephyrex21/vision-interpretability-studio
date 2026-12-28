@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { CloudDownload, Loader2, Sparkles, Upload } from 'lucide-react';
 import { InfoTip } from '../ui/InfoTip';
+import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './LiveGradCamPlusPlusPlayground.module.css';
 
 type Status = 'idle' | 'loading-engine' | 'running' | 'ready' | 'error';
@@ -14,60 +15,75 @@ const STATUS_COPY: Record<Status, string> = {
 };
 
 export function LiveGradCamPlusPlusPlayground() {
+  const beginRequest = useLatestRequest();
   const [status, setStatus] = useState<Status>('idle');
   const [label, setLabel] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const gradcamCanvasRef = useRef<HTMLCanvasElement>(null);
   const gradcamPpCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  const handleFile = useCallback(async (file: File) => {
-    setErrorMessage(null);
-    try {
-      // Both engines are dynamically imported — merely opening the
-      // Compare tab (to see the 10 precomputed rows above) must not
-      // trigger downloading onnxruntime-web's WASM runtime a second time
-      // unnecessarily, nor @tensorflow/tfjs and its ~43MB weights, unless
-      // this playground is actually used.
-      const [onnxInference, onnxPreprocess, renderOverlay, tfjsLiveInference, tfjsModel] =
-        await Promise.all([
-          import('../../lib/onnx/inference'),
-          import('../../lib/onnx/preprocess'),
-          import('../../lib/gradcam/renderOverlay'),
-          import('../../lib/tfjs/liveInference'),
-          import('../../lib/tfjs/model'),
-        ]);
-
-      setStatus(tfjsModel.isTfjsReady() ? 'running' : 'loading-engine');
-
+  const handleFile = useCallback(
+    async (file: File) => {
+      const signal = beginRequest();
+      setErrorMessage(null);
+      setStatus('loading-engine');
       const url = URL.createObjectURL(file);
-      const img = await onnxPreprocess.loadImageElement(url);
+      try {
+        // Both engines are dynamically imported — merely opening the
+        // Compare tab (to see the 10 precomputed rows above) must not
+        // trigger downloading onnxruntime-web's WASM runtime a second time
+        // unnecessarily, nor @tensorflow/tfjs and its ~43MB weights, unless
+        // this playground is actually used.
+        const [onnxInference, onnxPreprocess, renderOverlay, tfjsLiveInference, tfjsModel] =
+          await Promise.all([
+            import('../../lib/onnx/inference'),
+            import('../../lib/onnx/preprocess'),
+            import('../../lib/gradcam/renderOverlay'),
+            import('../../lib/tfjs/liveInference'),
+            import('../../lib/tfjs/model'),
+          ]);
 
-      // Live Grad-CAM (exact, forward-only, ONNX) — fast, and likely
-      // already cached if the visitor has used the Grad-CAM tab.
-      const gradcamResult = await onnxInference.classifyWithGradCam(img);
-      const gradcamCanvas = gradcamCanvasRef.current;
-      if (gradcamCanvas) {
-        renderOverlay.renderGradCamOverlay(gradcamCanvas, img, gradcamResult.gradcam, {
-          size: 280,
-        });
+        if (signal.aborted) return;
+        setStatus(tfjsModel.isTfjsReady() ? 'running' : 'loading-engine');
+
+        const img = await onnxPreprocess.loadImageElement(url);
+
+        // Live Grad-CAM (exact, forward-only, ONNX) — fast, and likely
+        // already cached if the visitor has used the Grad-CAM tab.
+        if (signal.aborted) return;
+        const gradcamResult = await onnxInference.classifyWithGradCam(img);
+        if (signal.aborted) return;
+        const gradcamCanvas = gradcamCanvasRef.current;
+        if (gradcamCanvas) {
+          renderOverlay.renderGradCamOverlay(gradcamCanvas, img, gradcamResult.gradcam, {
+            size: 280,
+          });
+        }
+
+        // Live Grad-CAM++ (true gradients, TF.js) — the actual new capability.
+        const ppResult = await tfjsLiveInference.runLiveGradCamPlusPlus(
+          img,
+          gradcamResult.targetClassIndex,
+        );
+        if (signal.aborted) return;
+        const ppCanvas = gradcamPpCanvasRef.current;
+        if (ppCanvas) {
+          renderOverlay.renderGradCamOverlay(ppCanvas, img, ppResult.gradcam, { size: 280 });
+        }
+
+        setLabel(gradcamResult.classification.predictedLabel);
+        setStatus('ready');
+      } catch (err) {
+        if (signal.aborted) return;
+        console.error(err);
+        setErrorMessage(err instanceof Error ? err.message : 'Something went wrong');
+        setStatus('error');
+      } finally {
+        URL.revokeObjectURL(url);
       }
-
-      // Live Grad-CAM++ (true gradients, TF.js) — the actual new capability.
-      const ppResult = await tfjsLiveInference.runLiveGradCamPlusPlus(img);
-      const ppCanvas = gradcamPpCanvasRef.current;
-      if (ppCanvas) {
-        renderOverlay.renderGradCamOverlay(ppCanvas, img, ppResult.gradcam, { size: 280 });
-      }
-
-      setLabel(gradcamResult.classification.predictedLabel);
-      setStatus('ready');
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error(err);
-      setErrorMessage(err instanceof Error ? err.message : 'Something went wrong');
-      setStatus('error');
-    }
-  }, []);
+    },
+    [beginRequest],
+  );
 
   const isBusy = status === 'loading-engine' || status === 'running';
 

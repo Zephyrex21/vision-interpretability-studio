@@ -27,8 +27,9 @@ somewhere or faking it.
 Grad-CAM's usual channel-weighting step — global-average-pool the gradient
 of the class score, per channel — has a special case. When a network ends
 in `GlobalAveragePool → single Linear layer` (exactly what ResNet-18 does),
-that gradient-based weight is **mathematically identical** to the Linear
-layer's own weight row for that class. This is the original CAM result
+that gradient-based weight is **proportional** to the Linear
+layer's own weight row for that class (scaled by inverse spatial area). The
+common positive factor cancels under map normalization. This is the original CAM result
 (Zhou et al., 2016), and the Grad-CAM paper itself proves Grad-CAM reduces
 exactly to CAM for this architecture.
 
@@ -52,11 +53,11 @@ forward-only philosophy.
 
 ## Where the trick runs out: two different ways around it
 
-Grad-CAM++ and FGSM adversarial perturbation **do** need real gradients —
-Grad-CAM++'s higher-order weighting terms don't reduce to a closed form,
-and FGSM needs the gradient of loss with respect to every input pixel,
-which requires backpropagating through the entire network, not just the
-final layer. Two different responses to that, both shipped rather than
+Grad-CAM++ uses higher-order score derivatives. For the existing GAP + linear
+head, the derivatives of an exponentiated logit reduce to powers of its
+first logit gradient; normalized maps can use the resulting stable closed form.
+FGSM, by contrast, needs backpropagation through the full network to compute
+the loss gradient with respect to input pixels. Two different responses to that, both shipped rather than
 glossed over:
 
 **Precompute it.** For the Adversarial and Compare tabs' main galleries,

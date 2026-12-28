@@ -27,8 +27,12 @@ async function classifyTensor(
   w: Awaited<ReturnType<typeof getWeights>>,
 ): Promise<TfjsClassification> {
   const logits = fullForward(pixelValues, w);
-  const logitsData = (await logits.data()) as Float32Array;
-  logits.dispose();
+  let logitsData: Float32Array;
+  try {
+    logitsData = (await logits.data()) as Float32Array;
+  } finally {
+    logits.dispose();
+  }
 
   const probabilities = softmax(logitsData);
   const predictedIndex = probabilities.indexOf(Math.max(...probabilities));
@@ -54,9 +58,12 @@ async function tensorToCanvas(pixelValues: tf.Tensor4D): Promise<HTMLCanvasEleme
   canvas.width = width;
   canvas.height = height;
   const squeezed = tf.tidy(() => pixelValues.squeeze([0]) as tf.Tensor3D);
-  await tf.browser.toPixels(squeezed, canvas);
-  squeezed.dispose();
-  return canvas;
+  try {
+    await tf.browser.toPixels(squeezed, canvas);
+    return canvas;
+  } finally {
+    squeezed.dispose();
+  }
 }
 
 /**
@@ -72,17 +79,18 @@ export async function runLiveFgsm(
   const w = await getWeights();
   const pixelValues = imageToTensorNHWC(source);
 
-  const clean = await classifyTensor(pixelValues, w);
-  const adversarialTensor = fgsmAttack(pixelValues, w, clean.predictedIndex, epsilon);
-  const adversarial = await classifyTensor(adversarialTensor, w);
-
-  const cleanCanvas = await tensorToCanvas(pixelValues);
-  const adversarialCanvas = await tensorToCanvas(adversarialTensor);
-
-  pixelValues.dispose();
-  adversarialTensor.dispose();
-
-  return { clean, adversarial, cleanCanvas, adversarialCanvas, epsilon };
+  let adversarialTensor: tf.Tensor4D | undefined;
+  try {
+    const clean = await classifyTensor(pixelValues, w);
+    adversarialTensor = fgsmAttack(pixelValues, w, clean.predictedIndex, epsilon);
+    const adversarial = await classifyTensor(adversarialTensor, w);
+    const cleanCanvas = await tensorToCanvas(pixelValues);
+    const adversarialCanvas = await tensorToCanvas(adversarialTensor);
+    return { clean, adversarial, cleanCanvas, adversarialCanvas, epsilon };
+  } finally {
+    pixelValues.dispose();
+    adversarialTensor?.dispose();
+  }
 }
 
 export interface LiveGradCamPlusPlusResult {
@@ -93,14 +101,20 @@ export interface LiveGradCamPlusPlusResult {
 /** Full live-Grad-CAM++ pipeline for an arbitrary uploaded image. */
 export async function runLiveGradCamPlusPlus(
   source: HTMLImageElement,
+  targetClassIdx?: number,
 ): Promise<LiveGradCamPlusPlusResult> {
   const w = await getWeights();
   const pixelValues = imageToTensorNHWC(source);
 
-  const classification = await classifyTensor(pixelValues, w);
-  const gradcam = await gradCamPlusPlus(pixelValues, w, classification.predictedIndex);
-
-  pixelValues.dispose();
-
-  return { classification, gradcam };
+  try {
+    const classification = await classifyTensor(pixelValues, w);
+    const gradcam = await gradCamPlusPlus(
+      pixelValues,
+      w,
+      targetClassIdx ?? classification.predictedIndex,
+    );
+    return { classification, gradcam };
+  } finally {
+    pixelValues.dispose();
+  }
 }

@@ -21,19 +21,16 @@ export function fgsmAttack(
   targetLabelIdx: number,
   epsilon: number,
 ): tf.Tensor4D {
-  const lossFn = (x: tf.Tensor) => {
-    const logits = fullForward(x as tf.Tensor4D, w);
-    const oneHot = tf.oneHot([targetLabelIdx], NUM_CLASSES);
-    return tf.losses.softmaxCrossEntropy(oneHot, logits).asScalar();
-  };
-
-  const gradFn = tf.grad(lossFn);
-  const grad = gradFn(pixelValues);
-  const perturbation = tf.mul(tf.sign(grad), epsilon);
-  const adversarial = tf.clipByValue(tf.add(pixelValues, perturbation), 0, 1) as tf.Tensor4D;
-
-  grad.dispose();
-  perturbation.dispose();
-
-  return adversarial;
+  if (!Number.isFinite(epsilon) || epsilon < 0 || epsilon > 1) {
+    throw new Error('Epsilon must be between 0 and 1');
+  }
+  return tf.tidy(() => {
+    const lossFn = (x: tf.Tensor) => {
+      const logits = fullForward(x as tf.Tensor4D, w);
+      const oneHot = tf.oneHot([targetLabelIdx], NUM_CLASSES);
+      return tf.losses.softmaxCrossEntropy(oneHot, logits).asScalar();
+    };
+    const grad = tf.grad(lossFn)(pixelValues);
+    return tf.clipByValue(tf.add(pixelValues, tf.mul(tf.sign(grad), epsilon)), 0, 1) as tf.Tensor4D;
+  });
 }

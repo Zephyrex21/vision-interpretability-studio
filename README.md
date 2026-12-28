@@ -19,7 +19,7 @@ Six tabs, each a genuinely different interpretability technique — not six vari
 
 | Tab | What it shows |
 | --- | --- |
-| **Grad-CAM** | Exact pixel-level attention for any supported image |
+| **Grad-CAM** | Coarse class activation regions (upsampled from a 5×5 map) |
 | **Layers** | Network depth and how attention changes through the model |
 | **Features** | What individual filters learned to detect |
 | **Adversarial** | How an invisible pixel perturbation can flip a prediction |
@@ -45,7 +45,7 @@ Plain ONNX Runtime — including `onnxruntime-web`, the engine this app runs on 
 
 This project solves that constraint in three different ways:
 
-- **Exact zero-gradient Grad-CAM:** for a network ending in `GlobalAveragePool → Linear`, Grad-CAM's gradient weighting is mathematically identical to the Linear layer's weights, allowing an exact heatmap from a single forward pass.
+- **Exact zero-gradient Grad-CAM:** for a network ending in `GlobalAveragePool → Linear`, Grad-CAM's gradient weights are proportional to the Linear layer's weights, yielding the same normalized class activation map from a single forward pass. This is not pixel-exact or causal evidence.
 - **Gradient-capable TensorFlow.js model:** a hand-ported copy of the same model supports Grad-CAM++ and adversarial attacks, with numerical verification against the original implementation.
 - **Black-box occlusion:** confidence-drop sensitivity requires no gradients, weights, or access to model internals.
 
@@ -70,7 +70,7 @@ Open the printed URL. The Grad-CAM tab loads a sample image and runs real infere
 
 ## Testing
 
-The project has **47 unit tests** with Vitest and **10 end-to-end tests** with Playwright using a real browser and real model inference.
+The project has **60 unit tests** with Vitest and a Playwright end-to-end suite covering real browser model inference and homepage behavior.
 
 ```bash
 npm run format:check

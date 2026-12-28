@@ -73,6 +73,10 @@ Vision Transformers, arbitrary model upload, heavyweight dataset hosting, authen
 
 The author requested the visual overhaul before correctness work. The initial UI pass is scoped to presentation, responsive navigation, a precomputed sample preview and performance-friendly decorative surfaces. Shared experiment state and export remain planned; all ML correctness and evaluation gates still apply.
 
-## Next task — Phase 1
+## Phase 1 — implementation and verification
 
-Start with preprocessing and scientifically accurate prediction/attribution semantics, then runtime reliability. Establish failing tests before fixes where practical. Keep the current model assets and UI layout; update claims and regression tests without expanding scope. Baseline is documentation, not new measured validation.
+Implemented shared training-aligned resize/crop geometry (182 shortest side, 160 center crop) across both browser engines and overlays; avoid re-cropping occlusion patches. Browser interpolation is not guaranteed identical to PIL. Separate actual prediction from explanation target; compare live maps for the same target. Stabilized Grad-CAM++ for the existing GAP/linear head, clarified scientific claims, made model loading retryable, cleaned up tensors/object URLs, ignored stale requests and canceled remaining occlusion passes after supersession.
+
+Local real-model smoke test (Node 24, ONNX WASM and TF.js CPU, identical constant 0.5 input, 160×160): 10 finite logits, max absolute difference 2.3842e-6, TF.js tensor count 45 before/after disposed inference output. This is a single synthetic-input check, not full benchmark parity. Browser E2E and dataset-level preprocessing/accuracy validation remain external gates. The model assets, dependencies and UI layout are unchanged.
+
+Next: Phase 2, reproducible held-out evaluation and attribution faithfulness. No retraining until the evaluation evidence warrants it.

@@ -97,23 +97,23 @@ export function CompareView() {
     <div className={styles.container}>
       <SectionHeader
         icon={GitCompare}
-        eyebrow="Two engines, one answer"
+        eyebrow="Two explanation methods"
         title="Live Grad-CAM vs precomputed Grad-CAM++"
         description={
           <>
             The left heatmap in each pair is computed fresh, right now, in your browser — the same
             exact-Grad-CAM technique from the Grad-CAM tab. The right heatmap was precomputed on
             Kaggle using{' '}
-            <InfoTip definition="A refinement of Grad-CAM that weighs each pixel's contribution more precisely — most useful when a photo contains several examples of the same object.">
+            <InfoTip definition="A channel-weighted attribution method that uses higher-order score derivatives; maps remain coarse and are not causal proof.">
               Grad-CAM++
             </InfoTip>
             , which needs real{' '}
             <InfoTip definition="The calculus step that tells a model how to adjust — required to compute Grad-CAM++, and something the fast engine used elsewhere in this app can't do, since it only runs predictions, not attacks.">
               gradients
             </InfoTip>{' '}
-            through the whole network — the fast engine used everywhere else in this app can only
-            run predictions, not compute those. They usually agree closely, since this architecture
-            already makes standard Grad-CAM exact.
+            with respect to the final feature map — the fast engine used elsewhere runs forward
+            inference only. They usually agree closely, since this architecture already makes
+            standard Grad-CAM exact.
           </>
         }
       />
