@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
+  BookOpen,
   Eye,
   Flame,
   FlaskConical,
@@ -49,6 +50,10 @@ const ModelLabView = lazy(() =>
 
 const CounterfactualView = lazy(() =>
   import('../visualizations/CounterfactualView').then((m) => ({ default: m.CounterfactualView })),
+);
+
+const ResearchDashboard = lazy(() =>
+  import('../visualizations/ResearchDashboard').then((m) => ({ default: m.ResearchDashboard })),
 );
 
 const TABS: {
@@ -106,6 +111,13 @@ const TABS: {
     caption: 'Change the image and test the prediction',
     status: 'live',
     icon: FlaskConical,
+  },
+  {
+    id: 'research',
+    label: 'Research',
+    caption: 'Evidence, metrics and reproducibility',
+    status: 'live',
+    icon: BookOpen,
   },
   {
     id: 'model-lab',
@@ -208,6 +220,7 @@ export function WorkbenchShell() {
             {active.id === 'occlusion' && <OcclusionView />}
             {active.id === 'model-lab' && <ModelLabView />}
             {active.id === 'what-if' && <CounterfactualView />}
+            {active.id === 'research' && <ResearchDashboard />}
           </Suspense>
         </motion.div>
       </main>

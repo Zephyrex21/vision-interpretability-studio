@@ -16,6 +16,10 @@ const HIGHLIGHTS = [
     label: 'What if?',
     blurb: 'Hide selected regions or change image quality, then test the prediction.',
   },
+  {
+    label: 'Research',
+    blurb: 'Inspect frozen benchmark results, model errors and research evidence.',
+  },
   { label: 'Model Lab', blurb: 'Compare classifiers and inspect Integrated Gradients.' },
 ];
 
@@ -70,9 +74,8 @@ export function OnboardingTour({ open, onDismiss }: OnboardingTourProps) {
               See inside a real vision model
             </h2>
             <p className={styles.intro}>
-              Everything here runs live in your browser — a ResNet-18 trained from scratch,
-              genuinely inspecting whatever image you give it. No servers, no uploads leaving your
-              device.
+              Live experiments run locally in your browser. The research dashboard shows measured
+              offline benchmarks. No servers or uploads leaving your device.
             </p>
 
             <ul className={styles.list}>

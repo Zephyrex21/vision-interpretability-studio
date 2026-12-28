@@ -21,7 +21,7 @@ describe('OnboardingTour', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('lists all eight tabs with a short description each', async () => {
+  it('lists all nine tabs with a short description each', async () => {
     renderTour(true);
     await screen.findByRole('dialog');
     for (const label of [
@@ -33,6 +33,7 @@ describe('OnboardingTour', () => {
       'Occlusion',
       'Model Lab',
       'What if?',
+      'Research',
     ]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }

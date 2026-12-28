@@ -8,7 +8,8 @@ export type VisualizationTab =
   | 'compare'
   | 'occlusion'
   | 'model-lab'
-  | 'what-if';
+  | 'what-if'
+  | 'research';
 
 export interface SharedImage {
   id: number;

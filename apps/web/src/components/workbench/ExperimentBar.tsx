@@ -21,39 +21,46 @@ export function ExperimentBar() {
   }
   return (
     <section className={styles.bar} aria-label="Shared experiment workspace">
-      <div className={styles.row}>
-        <img className={styles.thumbnail} src={image.url} alt="" />
-        <div className={styles.source}>
-          <span>
-            <ImageIcon size={14} aria-hidden="true" /> Shared image
-          </span>
-          <select
-            aria-label="Shared image"
-            value={image.sampleFilename ?? 'upload'}
-            onChange={(e) => selectSample(e.target.value)}
-          >
-            {!image.sampleFilename && <option value="upload">{image.name}</option>}
-            {SAMPLE_IMAGES.map((sample, i) => (
-              <option key={sample.filename} value={sample.filename}>
-                {i + 1}. {sample.label}
-              </option>
-            ))}
-          </select>
+      {activeTab === 'research' ? (
+        <p>
+          Frozen benchmark evidence · independent of the shared image. Your live experiment history
+          is still available below.
+        </p>
+      ) : (
+        <div className={styles.row}>
+          <img className={styles.thumbnail} src={image.url} alt="" />
+          <div className={styles.source}>
+            <span>
+              <ImageIcon size={14} aria-hidden="true" /> Shared image
+            </span>
+            <select
+              aria-label="Shared image"
+              value={image.sampleFilename ?? 'upload'}
+              onChange={(e) => selectSample(e.target.value)}
+            >
+              {!image.sampleFilename && <option value="upload">{image.name}</option>}
+              {SAMPLE_IMAGES.map((sample, i) => (
+                <option key={sample.filename} value={sample.filename}>
+                  {i + 1}. {sample.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.target}>
+            <span>Shared explanation target</span>
+            <strong>{target === null ? 'Automatic · ResNet-18 prediction' : labels[target]}</strong>
+            <small>
+              {activeTab === 'features'
+                ? 'Fixed filter gallery; shared input not used.'
+                : activeTab === 'layers' || activeTab === 'occlusion' || activeTab === 'adversarial'
+                  ? 'This tool uses features or its own clean prediction.'
+                  : activeTab === 'compare'
+                    ? 'Applies to live comparison only.'
+                    : 'Change in Grad-CAM or Model Lab.'}
+            </small>
+          </div>
         </div>
-        <div className={styles.target}>
-          <span>Shared explanation target</span>
-          <strong>{target === null ? 'Automatic · ResNet-18 prediction' : labels[target]}</strong>
-          <small>
-            {activeTab === 'features'
-              ? 'Fixed filter gallery; shared input not used.'
-              : activeTab === 'layers' || activeTab === 'occlusion' || activeTab === 'adversarial'
-                ? 'This tool uses features or its own clean prediction.'
-                : activeTab === 'compare'
-                  ? 'Applies to live comparison only.'
-                  : 'Change in Grad-CAM or Model Lab.'}
-          </small>
-        </div>
-      </div>
+      )}
       <details className={styles.history}>
         <summary>
           <History size={16} aria-hidden="true" /> Experiment history{' '}

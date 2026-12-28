@@ -20,6 +20,7 @@ const VALID_TABS: VisualizationTab[] = [
   'occlusion',
   'model-lab',
   'what-if',
+  'research',
 ];
 
 export function WorkbenchProvider({

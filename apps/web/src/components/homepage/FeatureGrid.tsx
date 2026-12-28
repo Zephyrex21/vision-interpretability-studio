@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  BookOpen,
   Flame,
   FlaskConical,
   GitCompare,
@@ -58,6 +59,13 @@ const FEATURES = [
     title: 'What if?',
     description:
       'Hide image regions, change image quality, and test whether a real prediction changes.',
+  },
+  {
+    tab: 'research',
+    icon: BookOpen,
+    title: 'Research',
+    description:
+      'Explore measured classification, calibration, attribution faithfulness, and robustness evidence.',
   },
   {
     tab: 'model-lab',

@@ -132,4 +132,10 @@ On a frozen 500-image clean validation report, entropy error-ranking AUROC was 0
 
 Phase 7 CI had a browser assertion failure on an actually disabled native option; the regression now checks the disabled attribute directly. Phase 8 includes new numerical and browser regression checks. The new feature adds no model assets or dependencies.
 
-Next: Phase 9, research dashboard and evidence organization.
+## Phase 9 — research dashboard
+
+The lazy Research workspace consolidates all committed validation evidence into five sections. Model-specific confusion matrices, precision/recall/F1, ten-bin calibration, Brier/NLL, recorded ResNet error cases, insertion/deletion response and random baseline, paired model agreement, natural corruptions / exact live transforms / FGSM, uncertainty and source hashes are visible. Export JSON contains the full compact snapshot. No live experiment or model download is required for reading research.
+
+A deterministic standard-library generator verifies source manifest and artifact hashes, sample identities and metric consistency; the CI Python test checks for stale snapshots. The dashboard explicitly distinguishes notebook-reported 88.2% from 96.0% on the later balanced validation sample; independent test and genuine OOD evaluation are still unavailable. This phase organizes existing measured evidence rather than rerunning expensive benchmarks. The Phase 8 CI run passed all three jobs (web build/test, Python math, browser E2E).
+
+Next: Phase 10, premium experience and performance refinement.

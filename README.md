@@ -24,7 +24,7 @@
 
 ## Overview
 
-Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through eight interactive inspection workflows. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
+Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through eight interactive inspection workflows and a research dashboard. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
 
 Inference operates locally in the browser without an image-upload API or inference backend. The application combines an exported ONNX model with a gradient-capable TensorFlow.js implementation of the same network.
 
@@ -83,6 +83,12 @@ On a 20-image balanced validation pilot, strong box blur reduced accuracy to 30%
 
 [Counterfactual protocol and reliability report](ml/reliability/README.md)
 
+## Research dashboard
+
+The [Research workspace](https://vision-interpretability-studio.vercel.app/app?tab=research) organizes the committed scientific evidence into five views: overview, classification, explanations, robustness and provenance. It includes interactive three-model confusion matrices, class metrics, calibration bins, error cases, faithfulness response curves, stress-test denominators and downloadable evidence JSON. It is lazy-loaded and requires no model weights. A deterministic generator and CI tests validate source/model hashes and metric consistency.
+
+[Research dashboard reproducibility](ml/research/README.md)
+
 ## The workbench
 
 A shared experiment toolbar keeps the selected sample or local upload across tabs. Grad-CAM, Model Lab and live method comparison share the explanation target. Layers, occlusion and FGSM retain their own prediction/feature-based semantics; fixed galleries remain independent. The last 50 completed runs can be exported as JSON or Markdown with scores, settings, model artifact hashes and preprocessing metadata. History is session-only; image pixels are never included in the report, but local filenames are.
@@ -96,6 +102,7 @@ A shared experiment toolbar keeps the selected sample or local upload across tab
 | **Method Comparison** | Compare live Grad-CAM and Grad-CAM++ for the same target |
 | **Occlusion Analysis** | Measure confidence changes when regions are masked |
 | **What if?** | Select regions, change image quality and measure real prediction changes across strengths |
+| **Research** | Explore confusion matrices, calibration, faithfulness, robustness, and reproducible evidence |
 | **Model Lab** | Compare ResNet-18, Compact CNN and Pooled MLP on a common crop and target; inspect CNN CAMs and ResNet Integrated Gradients |
 
 ### Multi-model comparison
@@ -167,7 +174,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-The repository includes 83 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+The repository includes 85 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
 
 ## Repository guide
 
@@ -184,6 +191,7 @@ ml/
   baseline/            Lightweight MLP training and model card
   compact_cnn/         Compact CNN training, parity and three-model benchmark
   reliability/         Counterfactual and uncertainty validation
+  research/            Hash-checked dashboard generation and tests
 docs/                  Architecture and development roadmap
 .github/workflows/     Continuous integration
 ```
@@ -194,7 +202,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; upcoming work includes research dashboard and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; the research dashboard is implemented; upcoming work includes experience refinement and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 
