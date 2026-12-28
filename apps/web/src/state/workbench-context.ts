@@ -1,7 +1,14 @@
 import { createContext } from 'react';
 
 export type VisualizationTab =
-  'gradcam' | 'layers' | 'features' | 'adversarial' | 'compare' | 'occlusion' | 'model-lab';
+  | 'gradcam'
+  | 'layers'
+  | 'features'
+  | 'adversarial'
+  | 'compare'
+  | 'occlusion'
+  | 'model-lab'
+  | 'what-if';
 
 export interface SharedImage {
   id: number;

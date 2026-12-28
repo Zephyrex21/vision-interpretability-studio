@@ -3,12 +3,19 @@ import { motion, AnimatePresence } from 'framer-motion';
 import styles from './OnboardingTour.module.css';
 
 const HIGHLIGHTS = [
-  { label: 'Grad-CAM', blurb: 'Upload any photo — see exactly what the model looked at, live.' },
+  {
+    label: 'Grad-CAM',
+    blurb: 'Upload any photo — inspect coarse class-specific activation regions, live.',
+  },
   { label: 'Layers', blurb: 'Scrub through network depth: edges → textures → whole objects.' },
   { label: 'Features', blurb: 'Browse what individual filters have learned to detect.' },
   { label: 'Adversarial', blurb: 'A barely-visible pixel nudge that flips a confident answer.' },
   { label: 'Compare', blurb: 'Live Grad-CAM next to a precomputed Grad-CAM++ result.' },
   { label: 'Occlusion', blurb: 'Slide a blind spot across the image — no gradients needed.' },
+  {
+    label: 'What if?',
+    blurb: 'Hide selected regions or change image quality, then test the prediction.',
+  },
   { label: 'Model Lab', blurb: 'Compare classifiers and inspect Integrated Gradients.' },
 ];
 

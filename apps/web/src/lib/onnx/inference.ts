@@ -174,6 +174,24 @@ export async function classifyModelCropWithGradCam(
   });
 }
 
+/** Classification only, on already prepared pixels (no resize/crop or attribution). */
+export async function classifyPreparedCrop(
+  crop: HTMLCanvasElement,
+  signal?: AbortSignal,
+): Promise<ClassificationResult> {
+  if (crop.width !== MODEL_IMG_SIZE || crop.height !== MODEL_IMG_SIZE)
+    throw new Error('Expected exact model crop');
+  signal?.throwIfAborted();
+  const session = await getSession();
+  signal?.throwIfAborted();
+  const result = await runModel(session, modelCanvasToTensor(crop), [LOGITS_OUTPUT], (outputs) =>
+    classifyFromLogits(outputs[LOGITS_OUTPUT].data as Float32Array),
+  );
+  signal?.throwIfAborted();
+  if (!result.probabilities.every(Number.isFinite)) throw new Error('Invalid prediction');
+  return result;
+}
+
 /** Two equal-area perturbations on the exact same model input and target. */
 export async function testAttributionRegions(
   crop: HTMLCanvasElement,

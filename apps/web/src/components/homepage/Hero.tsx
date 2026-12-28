@@ -56,7 +56,7 @@ export function Hero() {
           </h1>
           <p className={styles.subtitle}>
             Explore what a trained vision model responds to, compare explanations and test its
-            resilience. Seven interactive tools, with no image uploads or backend.
+            resilience. Eight interactive tools, with no image uploads or backend.
           </p>
           <div className={styles.ctaRow}>
             <Link to="/app" className={styles.primaryCta}>
@@ -76,7 +76,7 @@ export function Hero() {
           <dl className={styles.stats}>
             <div>
               <dt>Interpretability tools</dt>
-              <dd>7</dd>
+              <dd>8</dd>
             </div>
             <div>
               <dt>Reported val. accuracy</dt>

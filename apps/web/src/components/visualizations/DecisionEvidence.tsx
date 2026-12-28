@@ -18,7 +18,7 @@ export function DecisionEvidence({
   expert: boolean;
 }) {
   const begin = useLatestRequest();
-  const { image, recordExperiment } = useWorkbench();
+  const { image, recordExperiment, setActiveTab } = useWorkbench();
   const [status, setStatus] = useState<'idle' | 'running' | 'ready' | 'error'>('idle');
   const [evidence, setEvidence] = useState<RegionEvidence | null>(null);
   const [error, setError] = useState('');
@@ -67,6 +67,9 @@ export function DecisionEvidence({
           <p>Test whether the highlighted image regions affect the selected class score.</p>
         </div>
       </div>
+      <button type="button" className={styles.secondary} onClick={() => setActiveTab('what-if')}>
+        Try your own image changes →
+      </button>
       {!plan ? (
         <p className={styles.note}>
           This heatmap has no meaningful spatial variation, so there is no reliable high-versus-low

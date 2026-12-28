@@ -1,0 +1,56 @@
+{
+  "clean": {
+    "count": 500,
+    "errors": 20,
+    "accuracy": 0.96,
+    "mean_top_score": 0.9586868052746967,
+    "mean_entropy": 0.051917006782843333,
+    "entropyAuroc": 0.9389583333333333,
+    "lowMarginAuroc": 0.9401041666666666,
+    "lowConfidenceAuroc": 0.9410416666666667,
+    "highScore": {
+      "threshold": 0.9,
+      "count": 439,
+      "errors": 7
+    }
+  },
+  "shift": {
+    "count": 20,
+    "cleanAccuracy": 1.0,
+    "rows": [
+      {
+        "mode": "darken",
+        "label": "Darken",
+        "accuracies": [0.9, 0.9, 0.9]
+      },
+      {
+        "mode": "blur",
+        "label": "Blur",
+        "accuracies": [0.95, 0.6, 0.3]
+      },
+      {
+        "mode": "pixelate",
+        "label": "Pixelate",
+        "accuracies": [0.45, 0.3, 0.4]
+      }
+    ],
+    "strongBlur": {
+      "count": 20,
+      "errors": 14,
+      "accuracy": 0.3,
+      "mean_top_score": 0.8214803872514578,
+      "mean_entropy": 0.20985436042801417,
+      "entropyAuroc": 0.7857142857142857,
+      "lowMarginAuroc": 0.7380952380952381,
+      "lowConfidenceAuroc": 0.7619047619047619,
+      "highScore": {
+        "threshold": 0.9,
+        "count": 8,
+        "errors": 4
+      },
+      "flips": 14,
+      "initially_correct": 20,
+      "initially_correct_now_wrong": 14
+    }
+  }
+}

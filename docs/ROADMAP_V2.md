@@ -124,4 +124,12 @@ On 500 manifest-verified validation images: CNN 57.2%, MLP 49.6%, ResNet-18 96.0
 
 The compact model is a practical accuracy/size trade-off, not a replacement for ResNet or an independent test result. An 18-epoch pilot preceded the fixed 40-epoch training run; independent test data remains deferred. Local verification: 79 web unit tests, build and lint. Phase 7 browser E2E is committed for CI. No new dependencies or backend.
 
-Next: Phase 8, counterfactual and reliability lab.
+## Phase 8 — counterfactual and reliability lab
+
+Added an eighth workbench tab, **What if?**, linked from the prediction decision guide. Users choose a region directly on the model crop or start from CAM-ranked regions, then hide cells, darken, blur or pixelate. Three independent levels, actual before/after predictions, fixed-target score changes, uncertainty signals and session export are supported. Image changes and cancellation invalidate previous trials. The original crop is never resized again.
+
+On a frozen 500-image clean validation report, entropy error-ranking AUROC was 0.9390; 7/439 predictions above the 90% threshold were incorrect. The exact browser pixel transforms were replayed in Node on a balanced 20-image pilot (200 real ONNX forwards). Strong blur reduced accuracy to 30% with 82.1% mean top score, including 4/8 incorrect high-score predictions. See [protocol](../ml/reliability/README.md). This is exploratory validation and label-preservation is assumed; no true OOD detector or independent test claim is made.
+
+Phase 7 CI had a browser assertion failure on an actually disabled native option; the regression now checks the disabled attribute directly. Phase 8 includes new numerical and browser regression checks. The new feature adds no model assets or dependencies.
+
+Next: Phase 9, research dashboard and evidence organization.

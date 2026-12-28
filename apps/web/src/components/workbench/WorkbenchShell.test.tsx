@@ -25,7 +25,7 @@ describe('WorkbenchShell', () => {
     expect(screen.getByText(/see inside the model/i)).toBeInTheDocument();
   });
 
-  it('renders all seven visualization tabs', () => {
+  it('renders all eight visualization tabs', () => {
     renderShell();
     for (const label of [
       'Grad-CAM',
@@ -35,12 +35,13 @@ describe('WorkbenchShell', () => {
       'Compare',
       'Occlusion',
       'Model Lab',
+      'What if?',
     ]) {
-      expect(screen.getByRole('button', { name: new RegExp(label) })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
   });
 
-  it('does not show any "soon" badges — all six tabs are live', () => {
+  it('does not show any "soon" badges — all eight tabs are live', () => {
     renderShell();
     expect(screen.queryByText(/soon/i)).not.toBeInTheDocument();
   });

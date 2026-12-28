@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Flame,
+  FlaskConical,
   GitCompare,
   Network,
   LayoutGrid,
@@ -50,6 +51,13 @@ const FEATURES = [
     title: 'Occlusion',
     description:
       "Slide a gray patch across the image and measure the confidence drop — no gradients, no weights, no access to the model's internals at all.",
+  },
+  {
+    tab: 'what-if',
+    icon: FlaskConical,
+    title: 'What if?',
+    description:
+      'Hide image regions, change image quality, and test whether a real prediction changes.',
   },
   {
     tab: 'model-lab',

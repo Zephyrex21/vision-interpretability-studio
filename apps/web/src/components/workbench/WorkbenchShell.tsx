@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Eye,
   Flame,
+  FlaskConical,
   GitCompare,
   Network,
   LayoutGrid,
@@ -44,6 +45,10 @@ const OcclusionView = lazy(() =>
 
 const ModelLabView = lazy(() =>
   import('../visualizations/ModelLabView').then((m) => ({ default: m.ModelLabView })),
+);
+
+const CounterfactualView = lazy(() =>
+  import('../visualizations/CounterfactualView').then((m) => ({ default: m.CounterfactualView })),
 );
 
 const TABS: {
@@ -94,6 +99,13 @@ const TABS: {
     caption: 'What matters with no gradients at all',
     status: 'live',
     icon: ScanSearch,
+  },
+  {
+    id: 'what-if',
+    label: 'What if?',
+    caption: 'Change the image and test the prediction',
+    status: 'live',
+    icon: FlaskConical,
   },
   {
     id: 'model-lab',
@@ -175,7 +187,12 @@ export function WorkbenchShell() {
       <ExperimentBar />
       <main className={`${styles.stage} glass-panel`}>
         <motion.div
-          key={active.id + ':' + image.id + (active.id === 'gradcam' ? ':' + target : '')}
+          key={
+            active.id +
+            ':' +
+            image.id +
+            (active.id === 'gradcam' || active.id === 'what-if' ? ':' + target : '')
+          }
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
@@ -190,6 +207,7 @@ export function WorkbenchShell() {
             {active.id === 'compare' && <CompareView />}
             {active.id === 'occlusion' && <OcclusionView />}
             {active.id === 'model-lab' && <ModelLabView />}
+            {active.id === 'what-if' && <CounterfactualView />}
           </Suspense>
         </motion.div>
       </main>
