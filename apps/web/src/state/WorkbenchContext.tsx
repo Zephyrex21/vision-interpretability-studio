@@ -1,10 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { SAMPLE_IMAGES, sampleImageUrl } from '../data/sampleImages';
 import { WorkbenchContext } from './workbench-context';
-import type { VisualizationTab, WorkbenchState } from './workbench-context';
+import type {
+  Experiment,
+  ExperimentInput,
+  SharedImage,
+  VisualizationTab,
+  WorkbenchState,
+} from './workbench-context';
 
 export type { VisualizationTab, WorkbenchState } from './workbench-context';
-
 const VALID_TABS: VisualizationTab[] = [
   'gradcam',
   'layers',
@@ -15,43 +21,88 @@ const VALID_TABS: VisualizationTab[] = [
   'model-lab',
 ];
 
-/**
- * Shared workbench state — the single source of truth every visualization
- * tab (Grad-CAM, Layer Browser, Feature Gallery, Adversarial, Compare)
- * subscribes to. This is intentionally minimal in Phase 0; Phase 2 wires
- * it up to real ONNX inference results.
- */
 export function WorkbenchProvider({
   children,
   initialTab,
 }: {
   children: ReactNode;
-  /** Lets callers (e.g. the homepage's `/app?tab=layers` deep links) open
-   *  straight into a specific tab instead of always defaulting to
-   *  Grad-CAM. Falls back to 'gradcam' for anything not a real tab id. */
   initialTab?: string | null;
 }) {
-  const startingTab = VALID_TABS.includes(initialTab as VisualizationTab)
-    ? (initialTab as VisualizationTab)
-    : 'gradcam';
-  const [activeTab, setActiveTab] = useState<VisualizationTab>(startingTab);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [selectedLayer, setSelectedLayer] = useState<number | null>(null);
-  const [predictedClass, setPredictedClass] = useState<string | null>(null);
-
+  const [activeTab, setActiveTab] = useState<VisualizationTab>(
+    VALID_TABS.includes(initialTab as VisualizationTab)
+      ? (initialTab as VisualizationTab)
+      : 'gradcam',
+  );
+  const [image, setImage] = useState<SharedImage>(() => ({
+    id: 0,
+    url: sampleImageUrl(SAMPLE_IMAGES[0].filename),
+    name: SAMPLE_IMAGES[0].label,
+    sampleFilename: SAMPLE_IMAGES[0].filename,
+  }));
+  const current = useRef(image);
+  const sequence = useRef(0);
+  const [target, setTarget] = useState<number | null>(null);
+  const [history, setHistory] = useState<Experiment[]>([]);
+  useEffect(
+    () => () => {
+      if (image.url.startsWith('blob:')) URL.revokeObjectURL(image.url);
+    },
+    [image],
+  );
+  const selectSample = useCallback((filename: string) => {
+    const sample = SAMPLE_IMAGES.find((s) => s.filename === filename);
+    if (!sample || current.current.sampleFilename === filename) return;
+    const next = {
+      id: current.current.id + 1,
+      name: sample.label,
+      url: sampleImageUrl(filename),
+      sampleFilename: filename,
+    };
+    current.current = next;
+    setTarget(null);
+    setImage(next);
+  }, []);
+  const selectFile = useCallback(
+    (file: File) => {
+      const next = {
+        id: current.current.id + 1,
+        name: file.name,
+        url: URL.createObjectURL(file),
+        sampleFilename: null,
+        origin: activeTab,
+      };
+      current.current = next;
+      setTarget(null);
+      setImage(next);
+    },
+    [activeTab],
+  );
+  const recordExperiment = useCallback((imageId: number, entry: ExperimentInput) => {
+    const source = current.current;
+    if (imageId !== source.id) return;
+    const experiment: Experiment = {
+      ...entry,
+      id: ++sequence.current,
+      timestamp: new Date().toISOString(),
+      image: { id: source.id, name: source.name, sampleFilename: source.sampleFilename },
+    };
+    setHistory((previous) => [...previous, experiment].slice(-50));
+  }, []);
+  const clearHistory = useCallback(() => setHistory([]), []);
   const value = useMemo<WorkbenchState>(
     () => ({
       activeTab,
       setActiveTab,
-      selectedImage,
-      setSelectedImage,
-      selectedLayer,
-      setSelectedLayer,
-      predictedClass,
-      setPredictedClass,
+      image,
+      selectSample,
+      selectFile,
+      target,
+      setTarget,
+      history,
+      recordExperiment,
+      clearHistory,
     }),
-    [activeTab, selectedImage, selectedLayer, predictedClass],
+    [activeTab, image, selectSample, selectFile, target, history, recordExperiment, clearHistory],
   );
-
   return <WorkbenchContext.Provider value={value}>{children}</WorkbenchContext.Provider>;
 }

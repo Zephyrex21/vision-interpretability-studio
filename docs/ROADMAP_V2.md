@@ -108,4 +108,12 @@ The default Grad-CAM view now explains top and runner-up scores, confidence marg
 
 A three-demo offline PIL/WASM pilot using actual TypeScript ranking and comparison helpers is in [decision evidence](../ml/decision_evidence/README.md). Springer's target score dropped from 82.39% to 0.22% on the highlighted mask. The parachute result showed little change. These are illustrative and not independent validation. The local Chromium executable could not launch; a browser E2E spec is committed for CI. No LLM, retraining, additional model download or paid service was added.
 
-Next: Phase 6, unified workbench, experiment state and report export.
+## Phase 6 — unified experiment workspace
+
+All live tools use a shared image identity; class override is synchronized across Grad-CAM, Model Lab and live Grad-CAM/Grad-CAM++ comparison. Layers, occlusion and FGSM preserve their native prediction/feature semantics. Fixed galleries are explicitly independent. Image changes invalidate in-flight visualizations, and the provider rejects stale image completions. Uploaded object URLs are owned by the session, not individual tools.
+
+The last 50 completed runs are retained in memory and exportable as versioned JSON or Markdown, including class labels, model artifact hashes, preprocessing settings and recorded outputs. Local filenames are included; image bytes are excluded, so uploaded inputs must be supplied again for reproduction. No extra model, backend, dependency or persistent storage was introduced.
+
+Local verification: 77 web unit tests, TypeScript/Vite build and lint passed. The browser E2E regression for shared sample/target and JSON download is committed; CI must verify browser behavior. The pre-existing large lazy-loaded bundle warning remains. No performance measurements or new accuracy claims were made.
+
+Next: Phase 7, verified compact CNN and multi-model intelligence.

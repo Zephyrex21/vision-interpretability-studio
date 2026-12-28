@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CloudDownload, Loader2, SlidersHorizontal, Sparkles, Upload } from 'lucide-react';
 import { InfoTip } from '../ui/InfoTip';
+import { useWorkbench } from '../../state/useWorkbench';
 import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './LiveFgsmPlayground.module.css';
 
@@ -31,6 +32,7 @@ const STATUS_COPY: Record<Status, string> = {
 
 export function LiveFgsmPlayground() {
   const beginRequest = useLatestRequest();
+  const { image, selectFile, recordExperiment } = useWorkbench();
   const [status, setStatus] = useState<Status>('idle');
   const [result, setResult] = useState<LiveResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -73,6 +75,17 @@ export function LiveFgsmPlayground() {
           adversarialCanvasUrl: outcome.adversarialCanvas.toDataURL(),
           flipped: outcome.clean.predictedLabel !== outcome.adversarial.predictedLabel,
         });
+        recordExperiment(image.id, {
+          tool: 'FGSM',
+          model: 'ResNet-18 (TF.js)',
+          target: outcome.clean.predictedIndex,
+          results: {
+            epsilon: eps,
+            clean: outcome.clean,
+            adversarial: outcome.adversarial,
+            flipped: outcome.clean.predictedLabel !== outcome.adversarial.predictedLabel,
+          },
+        });
         setStatus('ready');
       } catch (err) {
         if (signal.aborted) return;
@@ -81,17 +94,16 @@ export function LiveFgsmPlayground() {
         setStatus('error');
       }
     },
-    [beginRequest],
+    [beginRequest, image.id, recordExperiment],
   );
 
-  const handleFile = useCallback(
-    async (file: File) => {
+  const runShared = useCallback(
+    async (url: string) => {
       const signal = beginRequest();
       setErrorMessage(null);
       setStatus('loading-engine');
       setResult(null);
       loadedImageRef.current = null;
-      const url = URL.createObjectURL(file);
       try {
         const img = new Image();
         await new Promise<void>((resolve, reject) => {
@@ -107,12 +119,16 @@ export function LiveFgsmPlayground() {
         console.error(err);
         setErrorMessage(err instanceof Error ? err.message : 'Something went wrong');
         setStatus('error');
-      } finally {
-        URL.revokeObjectURL(url);
       }
     },
     [epsilon, runAttack, beginRequest],
   );
+
+  // A local upload starts the live tool; simply switching tabs never loads TF.js for a sample.
+  useEffect(() => {
+    if (image.origin === 'adversarial') void runShared(image.url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [image.id]);
 
   const isBusy = status === 'loading-engine' || status === 'running';
 
@@ -148,6 +164,14 @@ export function LiveFgsmPlayground() {
         ~43MB file the first time you use it (cached after that).
       </p>
 
+      <button
+        type="button"
+        disabled={isBusy}
+        onClick={() => void runShared(image.url)}
+        className={styles.sharedButton}
+      >
+        Run on shared image
+      </button>
       <label className={`${styles.uploadZone} ${isBusy ? styles.uploadZoneBusy : ''}`}>
         <input
           ref={fileInputRef}
@@ -157,7 +181,7 @@ export function LiveFgsmPlayground() {
           data-testid="fgsm-upload-input"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) void handleFile(file);
+            if (file) selectFile(file);
           }}
         />
         {status === 'loading-engine' && (

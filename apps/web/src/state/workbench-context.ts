@@ -3,15 +3,35 @@ import { createContext } from 'react';
 export type VisualizationTab =
   'gradcam' | 'layers' | 'features' | 'adversarial' | 'compare' | 'occlusion' | 'model-lab';
 
+export interface SharedImage {
+  id: number;
+  url: string;
+  name: string;
+  sampleFilename: string | null;
+  origin?: VisualizationTab;
+}
+export interface ExperimentInput {
+  tool: string;
+  model: string;
+  target: number | null;
+  results: Record<string, unknown>;
+}
+export interface Experiment extends ExperimentInput {
+  id: number;
+  timestamp: string;
+  image: Omit<SharedImage, 'url' | 'origin'>;
+}
 export interface WorkbenchState {
   activeTab: VisualizationTab;
   setActiveTab: (tab: VisualizationTab) => void;
-  selectedImage: string | null;
-  setSelectedImage: (src: string | null) => void;
-  selectedLayer: number | null;
-  setSelectedLayer: (layer: number | null) => void;
-  predictedClass: string | null;
-  setPredictedClass: (label: string | null) => void;
+  image: SharedImage;
+  selectSample: (filename: string) => void;
+  selectFile: (file: File) => void;
+  target: number | null;
+  setTarget: (target: number | null) => void;
+  history: Experiment[];
+  recordExperiment: (imageId: number, entry: ExperimentInput) => void;
+  clearHistory: () => void;
 }
 
 export const WorkbenchContext = createContext<WorkbenchState | undefined>(undefined);

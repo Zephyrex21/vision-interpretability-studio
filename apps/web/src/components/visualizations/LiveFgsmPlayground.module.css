@@ -202,3 +202,18 @@
     grid-template-columns: 1fr;
   }
 }
+.sharedButton {
+  border: 1px solid #8885;
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.sharedButton:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}

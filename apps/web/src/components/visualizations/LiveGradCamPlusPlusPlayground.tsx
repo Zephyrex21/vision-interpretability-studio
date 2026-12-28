@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CloudDownload, Loader2, Sparkles, Upload } from 'lucide-react';
 import { InfoTip } from '../ui/InfoTip';
+import { useWorkbench } from '../../state/useWorkbench';
 import { useLatestRequest } from '../../state/useLatestRequest';
 import styles from './LiveGradCamPlusPlusPlayground.module.css';
 
@@ -16,18 +17,18 @@ const STATUS_COPY: Record<Status, string> = {
 
 export function LiveGradCamPlusPlusPlayground() {
   const beginRequest = useLatestRequest();
+  const { image, selectFile, recordExperiment, target } = useWorkbench();
   const [status, setStatus] = useState<Status>('idle');
   const [label, setLabel] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const gradcamCanvasRef = useRef<HTMLCanvasElement>(null);
   const gradcamPpCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  const handleFile = useCallback(
-    async (file: File) => {
+  const runShared = useCallback(
+    async (url: string) => {
       const signal = beginRequest();
       setErrorMessage(null);
       setStatus('loading-engine');
-      const url = URL.createObjectURL(file);
       try {
         // Both engines are dynamically imported — merely opening the
         // Compare tab (to see the 10 precomputed rows above) must not
@@ -51,7 +52,7 @@ export function LiveGradCamPlusPlusPlayground() {
         // Live Grad-CAM (exact, forward-only, ONNX) — fast, and likely
         // already cached if the visitor has used the Grad-CAM tab.
         if (signal.aborted) return;
-        const gradcamResult = await onnxInference.classifyWithGradCam(img);
+        const gradcamResult = await onnxInference.classifyWithGradCam(img, target ?? undefined);
         if (signal.aborted) return;
         const gradcamCanvas = gradcamCanvasRef.current;
         if (gradcamCanvas) {
@@ -72,18 +73,35 @@ export function LiveGradCamPlusPlusPlayground() {
         }
 
         setLabel(gradcamResult.classification.predictedLabel);
+        recordExperiment(image.id, {
+          tool: 'Live comparison',
+          model: 'ResNet-18 (ONNX / TF.js)',
+          target: gradcamResult.targetClassIndex,
+          results: {
+            prediction: gradcamResult.classification.predictedLabel,
+            probabilities: gradcamResult.classification.probabilities,
+            gradcam: Array.from(gradcamResult.gradcam.cam),
+            gradcamPlusPlus: Array.from(ppResult.gradcam.cam),
+            width: gradcamResult.gradcam.width,
+            height: gradcamResult.gradcam.height,
+          },
+        });
         setStatus('ready');
       } catch (err) {
         if (signal.aborted) return;
         console.error(err);
         setErrorMessage(err instanceof Error ? err.message : 'Something went wrong');
         setStatus('error');
-      } finally {
-        URL.revokeObjectURL(url);
       }
     },
-    [beginRequest],
+    [beginRequest, image.id, recordExperiment, target],
   );
+
+  // A local upload starts the live tool; simply switching tabs never loads TF.js for a sample.
+  useEffect(() => {
+    if (image.origin === 'compare') void runShared(image.url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [image.id]);
 
   const isBusy = status === 'loading-engine' || status === 'running';
 
@@ -103,6 +121,14 @@ export function LiveGradCamPlusPlusPlayground() {
         live playground (cached after first use).
       </p>
 
+      <button
+        type="button"
+        disabled={isBusy}
+        onClick={() => void runShared(image.url)}
+        className={styles.sharedButton}
+      >
+        Run on shared image
+      </button>
       <label className={`${styles.uploadZone} ${isBusy ? styles.uploadZoneBusy : ''}`}>
         <input
           type="file"
@@ -110,7 +136,7 @@ export function LiveGradCamPlusPlusPlayground() {
           className={styles.uploadInput}
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) void handleFile(file);
+            if (file) selectFile(file);
           }}
         />
         {status === 'loading-engine' && (

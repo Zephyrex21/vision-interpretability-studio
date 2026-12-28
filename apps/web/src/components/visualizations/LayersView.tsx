@@ -6,7 +6,7 @@ import type { StageActivationMap } from '../../lib/onnx/inference';
 import { loadImageElement } from '../../lib/onnx/preprocess';
 import { isSessionReady } from '../../lib/onnx/session';
 import { renderGradCamOverlay } from '../../lib/gradcam/renderOverlay';
-import { SAMPLE_IMAGES, sampleImageUrl } from '../../data/sampleImages';
+import { useWorkbench } from '../../state/useWorkbench';
 import { HeatmapLegend } from '../ui/HeatmapLegend';
 import { InfoTip } from '../ui/InfoTip';
 import { SectionHeader } from '../ui/SectionHeader';
@@ -32,16 +32,16 @@ export function LayersView() {
   const [activeStage, setActiveStage] = useState(0);
   const [predictedLabel, setPredictedLabel] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>('loading-model');
-  const [activeSample, setActiveSample] = useState(SAMPLE_IMAGES[0].filename);
+  const { image, selectSample, recordExperiment } = useWorkbench();
 
-  const loadAndScrub = async (filename: string) => {
+  const loadAndScrub = async (url: string) => {
     const signal = beginRequest();
     setStages([]);
     // See the comment in GradCamView.tsx — isSessionReady() distinguishes
     // the one-time ~43MB model download from a normal, fast forward pass.
     setStatus(isSessionReady() ? 'running' : 'loading-model');
     try {
-      const img = await loadImageElement(sampleImageUrl(filename));
+      const img = await loadImageElement(url);
       if (signal.aborted) return;
       const result = await classifyWithLayerActivations(img);
       if (signal.aborted) return;
@@ -49,6 +49,20 @@ export function LayersView() {
       setStages(result.stages);
       setPredictedLabel(result.classification.predictedLabel);
       setActiveStage(0);
+      recordExperiment(image.id, {
+        tool: 'Layers',
+        model: 'ResNet-18',
+        target: null,
+        results: {
+          prediction: result.classification.predictedLabel,
+          probabilities: Array.from(result.classification.probabilities),
+          stages: result.stages.map((stage) => ({
+            label: stage.label,
+            width: stage.width,
+            height: stage.height,
+          })),
+        },
+      });
       setStatus('ready');
     } catch (err) {
       if (signal.aborted) return;
@@ -58,7 +72,7 @@ export function LayersView() {
   };
 
   useEffect(() => {
-    void loadAndScrub(activeSample);
+    void loadAndScrub(image.url);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -121,13 +135,7 @@ export function LayersView() {
         <div className={styles.controls}>
           <div className={`${styles.controlCard} glass-panel`}>
             <h3 className={styles.controlTitle}>Sample images</h3>
-            <SampleStrip
-              activeFilename={activeSample}
-              onSelect={(filename) => {
-                setActiveSample(filename);
-                void loadAndScrub(filename);
-              }}
-            />
+            <SampleStrip activeFilename={image.sampleFilename} onSelect={selectSample} />
           </div>
 
           {predictedLabel && status === 'ready' && (

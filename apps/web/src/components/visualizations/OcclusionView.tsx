@@ -6,7 +6,7 @@ import type { ClassificationResult } from '../../lib/onnx/inference';
 import { loadImageElement } from '../../lib/onnx/preprocess';
 import { isSessionReady } from '../../lib/onnx/session';
 import { renderGradCamOverlay } from '../../lib/gradcam/renderOverlay';
-import { SAMPLE_IMAGES } from '../../data/sampleImages';
+import { useWorkbench } from '../../state/useWorkbench';
 import { HeatmapLegend } from '../ui/HeatmapLegend';
 import { InfoTip } from '../ui/InfoTip';
 import { ProbabilityChart } from '../ui/ProbabilityChart';
@@ -24,7 +24,13 @@ export function OcclusionView() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [classification, setClassification] = useState<ClassificationResult | null>(null);
   const [progress, setProgress] = useState({ done: 0, total: 64 });
-  const [activeSampleFilename, setActiveSampleFilename] = useState<string | null>(null);
+  const {
+    image,
+    selectSample: handleSelectSample,
+    selectFile: handleFileUpload,
+    recordExperiment,
+  } = useWorkbench();
+  const activeSampleFilename = image.sampleFilename;
 
   const runOcclusion = useCallback(
     async (imageUrl: string) => {
@@ -60,42 +66,31 @@ export function OcclusionView() {
             width: result.gridSize,
           });
         }
+        recordExperiment(image.id, {
+          tool: 'Occlusion',
+          model: 'ResNet-18',
+          target: result.classification.predictedIndex,
+          results: {
+            prediction: result.classification.predictedLabel,
+            probabilities: Array.from(result.classification.probabilities),
+            gridSize: result.gridSize,
+            normalizedSensitivity: Array.from(result.sensitivity),
+          },
+        });
         setStatus('ready');
       } catch (err) {
         if (signal.aborted) return;
         console.error(err);
         setErrorMessage(err instanceof Error ? err.message : 'Occlusion sweep failed');
         setStatus('error');
-      } finally {
-        if (imageUrl.startsWith('blob:')) URL.revokeObjectURL(imageUrl);
       }
     },
-    [beginRequest],
-  );
-
-  const handleSelectSample = useCallback(
-    (filename: string) => {
-      setActiveSampleFilename(filename);
-      void runOcclusion(`/samples/${filename}`);
-    },
-    [runOcclusion],
-  );
-
-  const handleFileUpload = useCallback(
-    (file: File) => {
-      const url = URL.createObjectURL(file);
-      setActiveSampleFilename(null);
-      void runOcclusion(url);
-    },
-    [runOcclusion],
+    [beginRequest, image.id, recordExperiment],
   );
 
   useEffect(() => {
-    if (activeSampleFilename === null && status === 'idle') {
-      handleSelectSample(SAMPLE_IMAGES[0].filename);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void runOcclusion(image.url);
+  }, [image.url, runOcclusion]);
 
   const isBusy = status === 'loading-model' || status === 'running';
 

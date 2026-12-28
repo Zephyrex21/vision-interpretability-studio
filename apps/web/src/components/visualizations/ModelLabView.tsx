@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { SampleStrip } from '../ui/SampleStrip';
 import { ProbabilityChart } from '../ui/ProbabilityChart';
-import { SAMPLE_IMAGES, sampleImageUrl } from '../../data/sampleImages';
+import { useWorkbench } from '../../state/useWorkbench';
 import { MODELS, MODEL_LABELS, supportsMethod, explainModel } from '../../lib/models/registry';
 import type { ModelId, ExplanationMethod, ModelPrediction } from '../../lib/models/registry';
 import { modelComparisonSummary, percent, points } from '../../lib/explanation/evidence';
@@ -16,11 +16,16 @@ type Result = {
 
 export function ModelLabView() {
   const begin = useLatestRequest();
-  const [sample, setSample] = useState<string | null>(SAMPLE_IMAGES[0].filename);
-  const [file, setFile] = useState<File | null>(null);
+  const {
+    image: sharedImage,
+    target,
+    setTarget,
+    selectSample,
+    selectFile,
+    recordExperiment,
+  } = useWorkbench();
   const [model, setModel] = useState<ModelId>('resnet18');
   const [method, setMethod] = useState<ExplanationMethod>('gradcam');
-  const [target, setTarget] = useState('auto');
   const [steps, setSteps] = useState(16);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,7 +46,7 @@ export function ModelLabView() {
     setResult(null);
     setError('');
     setStatus('Loading models and image…');
-    const url = file ? URL.createObjectURL(file) : sampleImageUrl(sample!);
+    const url = sharedImage.url;
     try {
       const [{ loadImageElement }, { renderGradCamOverlay }, { drawModelInputCanvas }] =
         await Promise.all([
@@ -57,7 +62,7 @@ export function ModelLabView() {
       ]);
       signal.throwIfAborted();
       const predictions = { resnet18: resnet, 'pooled-mlp': pooled };
-      const classIndex = target === 'auto' ? resnet.predictedIndex : Number(target);
+      const classIndex = target ?? resnet.predictedIndex;
       let completeness: Result['completeness'];
       if (supportsMethod(model, method)) {
         setStatus(method === 'ig' ? 'Loading gradient engine…' : 'Computing Grad-CAM…');
@@ -83,6 +88,17 @@ export function ModelLabView() {
         inputCanvas.current.getContext('2d')?.drawImage(drawModelInputCanvas(image), 0, 0);
       }
       setResult({ predictions, target: classIndex, completeness });
+      recordExperiment(sharedImage.id, {
+        tool: 'Model Lab',
+        model: model,
+        target: classIndex,
+        results: {
+          predictions,
+          method: supportsMethod(model, method) ? method : null,
+          integrationIntervals: method === 'ig' && supportsMethod(model, method) ? steps : null,
+          completeness,
+        },
+      });
       setStatus('');
     } catch (err) {
       if (!signal.aborted) {
@@ -90,7 +106,6 @@ export function ModelLabView() {
         setStatus('');
       }
     } finally {
-      if (file) URL.revokeObjectURL(url);
       if (!signal.aborted) setBusy(false);
     }
   }
@@ -113,11 +128,10 @@ export function ModelLabView() {
         </p>
       </div>
       <SampleStrip
-        activeFilename={sample}
+        activeFilename={sharedImage.sampleFilename}
         onSelect={(name) => {
           reset();
-          setSample(name);
-          setFile(null);
+          selectSample(name);
         }}
       />
       <label className={styles.file}>
@@ -129,8 +143,7 @@ export function ModelLabView() {
             const selected = event.target.files?.[0];
             if (selected) {
               reset();
-              setFile(selected);
-              setSample(null);
+              selectFile(selected);
             }
           }}
         />
@@ -169,10 +182,10 @@ export function ModelLabView() {
         <label>
           Target class
           <select
-            value={target}
+            value={target ?? 'auto'}
             onChange={(e) => {
               reset();
-              setTarget(e.target.value);
+              setTarget(e.target.value === 'auto' ? null : Number(e.target.value));
             }}
           >
             <option value="auto">ResNet-18 prediction</option>

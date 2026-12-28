@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FlaskConical, ScanSearch } from 'lucide-react';
+import { useWorkbench } from '../../state/useWorkbench';
 import { useLatestRequest } from '../../state/useLatestRequest';
 import { testAttributionRegions } from '../../lib/onnx/inference';
 import type { InferenceResult } from '../../lib/onnx/inference';
@@ -17,6 +18,7 @@ export function DecisionEvidence({
   expert: boolean;
 }) {
   const begin = useLatestRequest();
+  const { image, recordExperiment } = useWorkbench();
   const [status, setStatus] = useState<'idle' | 'running' | 'ready' | 'error'>('idle');
   const [evidence, setEvidence] = useState<RegionEvidence | null>(null);
   const [error, setError] = useState('');
@@ -30,6 +32,22 @@ export function DecisionEvidence({
       const measured = await testAttributionRegions(crop, result, signal);
       if (signal.aborted) return;
       setEvidence(measured);
+      if (!measured) {
+        setStatus('ready');
+        return;
+      }
+      const { original, high, low, plan } = measured;
+      recordExperiment(image.id, {
+        tool: 'Region evidence',
+        model: 'ResNet-18',
+        target: result.targetClassIndex,
+        results: {
+          plan,
+          original: { score: original.score, prediction: original.prediction },
+          high: { score: high.score, prediction: high.prediction },
+          low: { score: low.score, prediction: low.prediction },
+        },
+      });
       setStatus('ready');
     } catch (err) {
       if (signal.aborted) return;

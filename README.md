@@ -77,6 +77,8 @@ On an illustrative bundled English springer image (PIL/WASM offline pilot), cove
 
 ## The workbench
 
+A shared experiment toolbar keeps the selected sample or local upload across tabs. Grad-CAM, Model Lab and live method comparison share the explanation target. Layers, occlusion and FGSM retain their own prediction/feature-based semantics; fixed galleries remain independent. The last 50 completed runs can be exported as JSON or Markdown with scores, settings, model artifact hashes and preprocessing metadata. History is session-only; image pixels are never included in the report, but local filenames are.
+
 | Module | Purpose |
 | :--- | :--- |
 | **Grad-CAM** | Inspect coarse class-specific activation regions |
@@ -153,7 +155,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-The repository includes 74 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+The repository includes 77 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
 
 ## Repository guide
 
@@ -178,7 +180,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide are implemented; upcoming work includes a unified experiment workspace, stronger multi-model comparison, counterfactual analysis, research dashboard and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; upcoming work includes stronger multi-model comparison, counterfactual analysis, research dashboard and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 

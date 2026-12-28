@@ -104,8 +104,10 @@ const TABS: {
   },
 ];
 
+import { ExperimentBar } from './ExperimentBar';
+
 export function WorkbenchShell() {
-  const { activeTab, setActiveTab } = useWorkbench();
+  const { activeTab, setActiveTab, image, target } = useWorkbench();
   const { isOpen, openTour, dismissTour } = useOnboardingTour();
   const active = TABS.find((t) => t.id === activeTab)!;
 
@@ -170,9 +172,10 @@ export function WorkbenchShell() {
         })}
       </nav>
 
+      <ExperimentBar />
       <main className={`${styles.stage} glass-panel`}>
         <motion.div
-          key={active.id}
+          key={active.id + ':' + image.id + (active.id === 'gradcam' ? ':' + target : '')}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}

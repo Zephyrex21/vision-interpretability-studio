@@ -6,7 +6,7 @@ import type { ClassificationResult, InferenceResult } from '../../lib/onnx/infer
 import { loadImageElement, drawModelInputCanvas } from '../../lib/onnx/preprocess';
 import { isSessionReady } from '../../lib/onnx/session';
 import { renderGradCamOverlay } from '../../lib/gradcam/renderOverlay';
-import { SAMPLE_IMAGES, sampleImageUrl } from '../../data/sampleImages';
+import { useWorkbench } from '../../state/useWorkbench';
 import { HeatmapLegend } from '../ui/HeatmapLegend';
 import { InfoTip } from '../ui/InfoTip';
 import { ProbabilityChart } from '../ui/ProbabilityChart';
@@ -25,15 +25,21 @@ export function GradCamView() {
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [classification, setClassification] = useState<ClassificationResult | null>(null);
-  const [activeSource, setActiveSource] = useState<string | null>(null);
-  const [activeSampleFilename, setActiveSampleFilename] = useState<string | null>(null);
+  const {
+    image,
+    target: selectedClassOverride,
+    setTarget,
+    selectSample: handleSelectSample,
+    selectFile: handleFileUpload,
+    recordExperiment,
+  } = useWorkbench();
+  const activeSampleFilename = image.sampleFilename;
   const [evidenceInput, setEvidenceInput] = useState<{
     crop: HTMLCanvasElement;
     result: InferenceResult;
   } | null>(null);
   const [expert, setExpert] = useState(false);
   const [original, setOriginal] = useState(false);
-  const [selectedClassOverride, setSelectedClassOverride] = useState<number | null>(null);
 
   const runInference = useCallback(
     async (imageUrl: string, targetClassIdx?: number) => {
@@ -61,6 +67,18 @@ export function GradCamView() {
           renderGradCamOverlay(canvas, crop, result.gradcam, { exactCrop: true });
         }
         setEvidenceInput({ crop, result });
+        recordExperiment(image.id, {
+          tool: 'Grad-CAM',
+          model: 'ResNet-18',
+          target: result.targetClassIndex,
+          results: {
+            prediction: result.classification.predictedLabel,
+            probabilities: Array.from(result.classification.probabilities),
+            mapWidth: result.gradcam.width,
+            mapHeight: result.gradcam.height,
+            normalizedMap: Array.from(result.gradcam.cam),
+          },
+        });
         setStatus('ready');
       } catch (err) {
         if (signal.aborted) return;
@@ -69,54 +87,12 @@ export function GradCamView() {
         setStatus('error');
       }
     },
-    [beginRequest],
+    [beginRequest, image.id, recordExperiment],
   );
 
-  useEffect(
-    () => () => {
-      if (activeSource?.startsWith('blob:')) URL.revokeObjectURL(activeSource);
-    },
-    [activeSource],
-  );
-
-  const handleSelectSample = useCallback(
-    (filename: string) => {
-      const url = sampleImageUrl(filename);
-      setActiveSource(url);
-      setActiveSampleFilename(filename);
-      setSelectedClassOverride(null);
-      void runInference(url);
-    },
-    [runInference],
-  );
-
-  const handleFileUpload = useCallback(
-    (file: File) => {
-      const url = URL.createObjectURL(file);
-      setActiveSource(url);
-      setActiveSampleFilename(null);
-      setSelectedClassOverride(null);
-      void runInference(url);
-    },
-    [runInference],
-  );
-
-  const handleClassOverride = useCallback(
-    (classIdx: number) => {
-      if (!activeSource) return;
-      setSelectedClassOverride(classIdx);
-      void runInference(activeSource, classIdx);
-    },
-    [activeSource, runInference],
-  );
-
-  // Load the first sample automatically so the tab never opens empty.
   useEffect(() => {
-    if (activeSource === null) {
-      handleSelectSample(SAMPLE_IMAGES[0].filename);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void runInference(image.url, selectedClassOverride ?? undefined);
+  }, [image.url, selectedClassOverride, runInference]);
 
   const summary = evidenceInput
     ? decisionSummary(
@@ -296,7 +272,7 @@ export function GradCamView() {
 
           {evidenceInput && (
             <DecisionEvidence
-              key={activeSource + '-' + evidenceInput.result.targetClassIndex}
+              key={image.id + '-' + evidenceInput.result.targetClassIndex}
               crop={evidenceInput.crop}
               result={evidenceInput.result}
               expert={expert}
@@ -316,11 +292,7 @@ export function GradCamView() {
                 type="button"
                 className={styles.classButton}
                 aria-pressed={selectedClassOverride === null}
-                onClick={() => {
-                  if (!activeSource) return;
-                  setSelectedClassOverride(null);
-                  void runInference(activeSource);
-                }}
+                onClick={() => setTarget(null)}
               >
                 Predicted class (automatic)
               </button>
@@ -330,7 +302,7 @@ export function GradCamView() {
                   type="button"
                   className={styles.classButton}
                   aria-pressed={selectedClassOverride === idx}
-                  onClick={() => handleClassOverride(idx)}
+                  onClick={() => setTarget(idx)}
                 >
                   {label}
                 </button>
