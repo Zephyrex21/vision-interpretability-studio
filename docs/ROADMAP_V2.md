@@ -1,0 +1,74 @@
+# Vision Interpretability Studio 2.0 — Phase 0
+
+Status: **approved technical direction / implementation pending**  
+Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
+Prepared: 28 Dec 2026
+
+## Product goal
+
+A reproducible, privacy-first computer-vision explainability and reliability workbench, not an LLM wrapper. Preserve the existing working six-tab studio, custom ResNet-18, ONNX Runtime Web + TensorFlow.js, React/TypeScript/Vite, static deployment, and Python reference implementations. Extend incrementally; no framework migration, backend, paid inference API, or retraining unless evidence requires it.
+
+### Evidence at baseline
+
+- Repository reports 88.2% best validation accuracy on Imagenette; **not independently reproduced**. Notebook uses a fixed seed, 25 epochs and a scratch ResNet-18.
+- Repository reports PyTorch/ONNX max logit error 2.3e-5 and ONNX/TF.js max logit error 6e-6 on limited samples; expand the measured parity scope.
+- FGSM sample metadata reports 4/10 prediction flips at epsilon=0.03; this is illustrative, not a population-level robustness estimate.
+- Documented tests: 47 unit, 10 browser E2E, 6 Python math. Latest recorded baseline CI passed: https://github.com/Zephyrex21/vision-interpretability-studio/actions/runs/31878567583
+- ONNX and TF.js weight files together total 89,426,914 bytes (89.4 MB decimal), excluding runtime assets. Already lazy-loaded; do not preload both.
+- Training notebook: [repository copy](../ml/notebooks/vision_interpretability_phase1.ipynb); [original Kaggle notebook supplied by author](https://www.kaggle.com/code/saurabhrajshekhar/vision-interpretability-studio-onnx). Use repository copy initially; verify original artifacts only when needed. Avoid rerunning training just to establish a baseline.
+
+## Architecture and scope
+
+```
+Image / sample / dataset
+  -> shared preprocessing + image identity
+  -> experiment controller (request ID, cancellation, cache)
+  -> model registry / capability-based adapters
+     -> ONNX: logits, CAM where GAP+linear applies, activation maps, occlusion
+     -> TF.js: gradients, Grad-CAM++, Integrated Gradients, FGSM
+  -> typed prediction / explanation / robustness result
+  -> synchronized workbench + report export
+
+Python reference + frozen dataset manifest
+  -> reproducible evaluation runner -> versioned metrics and sample outputs
+  -> regression fixtures + benchmark report
+```
+
+Introduce interfaces only when a second implementation needs them; do not abstract all existing components upfront. Separate true argmax prediction from explanation target. Normalize and record input transform, class mapping, model version, algorithm settings, runtime and latency. Never imply coarse CAM is pixel-exact causal attribution.
+
+## Ordered backlog and exit gates
+
+| Phase | Deliverables (in order) | Acceptance gate |
+|---|---|---|
+| 1 — Correctness | Match notebook evaluation geometry (resize shortest side to 182, center crop 160 with explicit rounding/interpolation); ensure overlays show the same model crop; document differences if browser interpolation cannot exactly match. Correct Grad-CAM/Grad-CAM++ wording/maths against references; separate target and prediction; guard stale async requests; retry failed session/weight loads; dispose tensors and object URLs; cancellable occlusion. | Regression fixtures for nonsquare inputs, target override, retries, async race and memory behavior; actual inference tests and all available baseline checks pass; no regressions to six tabs. |
+| 2 — Scientific proof | Deterministic held-out subset (pilot 50–100, full target 500–1000 labeled examples if available); immutable split/seed and manifest; report accuracy, macro F1, confusion matrix, calibration (ECE/Brier), parity, explanation deletion/insertion AUC with consistent mask/baseline, random saliency baseline and stability; separate errors and OOD examples. Produce JSON + Markdown report. | Re-runnable CLI, pinned configuration, sample counts, hashes and limitations; no invented scores; compare methods for the same model, image and target; hold full runs until pilot valid. Validation used for checkpoint selection is explicitly not an independent test set. If no disjoint labeled test set exists, label results validation-only. |
+| 3 — Model and explanation extensibility | Add minimal model adapter and capability flags only after Phase 1; one lightweight additional classifier (MobileNetV3 preferred, verify artifact, license, label space and preprocessing first); Integrated Gradients with completeness check, then SmoothGrad if resources allow; synchronized image and target; compare models only on shared label space or clearly label differing class sets. | Original model remains supported; new adapter produces actual inference; unsupported methods disabled with reasons; reference parity and explanation tests; report model provenance. |
+| 4 — Robustness and runtime | FGSM epsilon sweep on owned/authorized test models; natural corruption curves; optional PGD only after pilot. Add latency/memory measurements, worker isolation where practical, model caching; evaluate quantization and hardware acceleration with measured parity/accuracy tradeoff; keep WASM fallback. | Record clean and perturbed accuracy and conditional attack success with denominators; measure cold/warm latency and artifact bytes on documented device; no unsupported performance claims. |
+| 5 — Product experience | Single shared experiment across tabs; comparison and report export; clear live vs precomputed and target vs prediction labels; accessible, responsive, premium interface; no visual redesign before correctness. | Verified primary flows, keyboard/mobile behavior, no overflow, loading/error/cancel states; no loss of existing capabilities. |
+| 6 — Release | Model cards, benchmark report, concise professional README, release notes, demo/case study, deployment smoke check. | CI green, tagged release and verified live version; every published metric traceable to a reproducible artifact. |
+
+## Measurement contracts
+
+- Classification: top-1 accuracy, macro F1 and confusion matrix on labeled examples. Report split, sample count and model selection history.
+- Parity: compare logits for identical preprocessed inputs (report max/mean error, top-1 agreement); initial target max absolute difference <= 1e-4 for the same float32 representation, investigate exceptions instead of suppressing them.
+- Explanation: compare normalized maps on same spatial grid, same target and perturbation protocol. Report insertion AUC (higher better), deletion AUC (lower better), random baseline, and method-specific compute cost. Test all-zero maps, finite outputs, shape and repeatability. Do not equate heatmap agreement with causal validity.
+- Robustness: clean and corrupted accuracy, prediction flip rate versus baseline, conditional attack success on initially correct images, epsilon/perturbation bounds and denominators.
+- Runtime: cold load bytes and time; warm p50/p95; peak memory proxy and repeated-run tensor counts on a documented device/browser. Record baseline before proposing speedup thresholds.
+- Release: regression-free six-tab workflow, no new unnecessary network calls; only measured claims in public documentation.
+
+## Cost- and usage-aware execution
+
+1. Work one scoped phase at a time, with Phase 1 correctness first. Keep the existing assets, lockfile and architecture; inspect only impacted files and immediate tests.
+2. Review once, patch in coherent batches, run targeted tests/typechecks first, then full CI once per meaningful batch. Do not install heavyweight Python/GPU stacks for frontend fixes.
+3. Use short deterministic fixtures and a small pilot before full dataset evaluation; use Kaggle only when GPU/model artifact generation is necessary. No paid APIs, repeated unnecessary retraining or automated dependency churn.
+4. Prefer minimal reusable fixes over duplicate implementations; preserve working behavior. Do not add speculative features, superficial badges, or unrelated refactors.
+5. Report changed paths, actual test results, blockers, and next phase in a compact handoff. Mark unrun checks explicitly; never claim tests passed without evidence.
+6. Use separate reviewable commits per phase, do not force-push, and only deploy production once verified.
+
+## Explicitly deferred
+
+Vision Transformers, arbitrary model upload, heavyweight dataset hosting, authentication/cloud sync, paid backend/GPU, live feature synthesis, and broad UI redesign. Reconsider only after correctness, evaluation and a viable second model. Avoid an LLM chatbot: it does not improve the core evidence.
+
+## Next task — Phase 1
+
+Start with preprocessing and scientifically accurate prediction/attribution semantics, then runtime reliability. Establish failing tests before fixes where practical. Keep the current model assets and UI layout; update claims and regression tests without expanding scope. Baseline is documentation, not new measured validation.
