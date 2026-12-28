@@ -1,6 +1,6 @@
 # Vision Interpretability Studio 2.0 — Phase 0
 
-Status: **UI/UX foundation and Phase 1 implemented; Phase 2 validation benchmark and Phase 3 Model Lab available**
+Status: **UI/UX foundation and Phase 1 implemented; Phase 2 validation benchmark and Phase 3 Model Lab and Phase 4 robustness pilots available**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -91,4 +91,10 @@ A lazy-loaded Model Lab compares original ResNet-18 and a newly trained compact 
 
 The capability registry guards unsupported methods. ResNet-18 supports live Integrated Gradients with a neutral gray baseline, signed logit completeness, cancellable trapezoidal integration and magnitude overlays. Existing six tabs remain unchanged. The new baseline is deliberately small and internally trained rather than a pretrained MobileNetV3; SmoothGrad and an independent second CNN are deferred. Full browser and dataset-level IG validation remain open.
 
-Next: Phase 4, robustness sweeps and runtime profiling.
+## Phase 4 — robustness and runtime
+
+Completed custom natural-corruption pilot on 50 balanced validation images (clean 96%, radius-3 blur 20%); real FGSM epsilon sweep on ten balanced images (ten initially correct, eight flips at 0.03; all pixel budgets verified). Exact reports, local WASM p50/p95, sampled process RSS and model hashes are in [robustness](../ml/robustness/README.md). The browser playground reuses the original image gradient across epsilon changes, retaining only CPU arrays in a weak-key cache. The FGSM run retained 44 tensors before/after. The Adversarial workbench exposes the measured summaries and links to the underlying protocol.
+
+These are small validation pilots, not independent test data. Browser end-to-end timing/memory and actual speedup have not been measured. Quantization, hardware acceleration and workers are deferred pending browser profiling; WASM fallback and original weights are unchanged.
+
+Next: Phase 5, shared experiment state and report export.

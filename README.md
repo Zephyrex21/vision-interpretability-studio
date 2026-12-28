@@ -53,6 +53,20 @@ Both class-activation methods outperform random ordering under the specified gra
 
 [Full benchmark report](ml/evaluation/results/imagenette-val-500.md) · [Machine-readable results](ml/evaluation/results/imagenette-val-500.json) · [Numerical parity](ml/evaluation/results/imagenette-parity-5.json) · [Reproduce the benchmark](ml/evaluation/README.md)
 
+### Robustness and runtime
+
+Measured on validation pilots, with exact manifests:
+
+| Stress test | Accuracy |
+| :--- | ---: |
+| Clean (50 images) | 96% |
+| Gaussian blur, radius 3 (50 images) | 20% |
+| FGSM ε=0.03 (10 images) | 20% |
+
+The FGSM sweep had 80% conditional attack success at ε=0.03 (8/10 initially correct images); clean ONNX/TF.js prediction agreement was 10/10. A local single-thread Node WASM profile recorded warm p50/p95 of 92/148 ms and sampled peak process RSS of 277.5 MB. These are exploratory validation results and host measurements, not independent test or browser performance claims.
+
+[Robustness protocol and results](ml/robustness/README.md)
+
 ## The workbench
 
 | Module | Purpose |
@@ -131,7 +145,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-The repository includes 67 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+The repository includes 68 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
 
 ## Repository guide
 
@@ -156,7 +170,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Upcoming work includes robustness sweeps, runtime profiling and report export. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps and local runtime profiling are implemented; upcoming work includes shared experiment state, report export and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 

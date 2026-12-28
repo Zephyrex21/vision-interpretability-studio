@@ -237,6 +237,7 @@ class OfflineRuntime:
         self.process.stdin.write(json.dumps({"count": len(batch), "withActivations": with_activations}) + "\n")
         self.process.stdin.flush()
         response = self._response()
+        self.last_response = response
         logits = np.fromfile(self.root / "logits.f32", dtype="<f4").reshape(response["logits"])
         return [logits, np.fromfile(self.root / "activations.f32", dtype="<f4").reshape(response["activation"])] if with_activations else [logits]
 

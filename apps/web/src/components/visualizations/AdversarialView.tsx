@@ -4,6 +4,7 @@ import adversarialMetadata from '../../data/adversarialMetadata.json';
 import { InfoTip } from '../ui/InfoTip';
 import { SectionHeader } from '../ui/SectionHeader';
 import { LiveFgsmPlayground } from './LiveFgsmPlayground';
+import { RobustnessBenchmark } from './RobustnessBenchmark';
 import styles from './AdversarialView.module.css';
 
 interface AdversarialEntry {
@@ -143,13 +144,15 @@ export function AdversarialView() {
         }
       />
 
+      <RobustnessBenchmark />
+
       <div className={`${styles.statRow} glass-panel-strong`}>
         <div className={styles.statValue}>
           {FLIPPED_COUNT}
           <span className={styles.statValueMuted}>/{ENTRIES.length}</span>
         </div>
         <div className={styles.statText}>
-          predictions flipped by an imperceptible pixel nudge, several with over 90%{' '}
+          predictions flipped by a small pixel perturbation, several with over 90%{' '}
           <InfoTip definition="How sure the model is about its answer, as a percentage. A confident wrong answer here is exactly what makes this attack concerning.">
             confidence
           </InfoTip>{' '}

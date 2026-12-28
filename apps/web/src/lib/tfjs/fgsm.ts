@@ -1,20 +1,44 @@
 import * as tf from '@tensorflow/tfjs';
-import { fullForward } from './model';
-import type { WeightMap } from './model';
+import { fullForward } from './model.ts';
+import type { WeightMap } from './model.ts';
 
 const NUM_CLASSES = 10;
 
-/**
- * Fast Gradient Sign Method — a real gradient of the loss with respect to
- * every input pixel, computed via `tf.grad`, not an approximation. This is
- * the thing plain ONNX Runtime Web genuinely cannot do (no backprop), and
- * the whole reason this TF.js port exists.
- *
- * `pixelValues`: [1, H, W, 3] in [0, 1]. `trueLabelIdx`: the class index to
- * treat as ground truth for the loss (usually the model's own current
- * prediction, since a real photo has no ground-truth label to attack
- * against). Returns the perturbed image, still clamped to [0, 1].
- */
+/** Untargeted gradient sign of cross-entropy at the unmodified image. */
+export function fgsmDirection(
+  pixelValues: tf.Tensor4D,
+  w: WeightMap,
+  targetLabelIdx: number,
+): tf.Tensor4D {
+  if (!Number.isInteger(targetLabelIdx) || targetLabelIdx < 0 || targetLabelIdx >= NUM_CLASSES) {
+    throw new Error('Invalid target index');
+  }
+  return tf.tidy(() => {
+    const lossFn = (x: tf.Tensor) => {
+      const logits = fullForward(x as tf.Tensor4D, w);
+      return tf.losses
+        .softmaxCrossEntropy(tf.oneHot([targetLabelIdx], NUM_CLASSES), logits)
+        .asScalar();
+    };
+    return tf.sign(tf.grad(lossFn)(pixelValues)) as tf.Tensor4D;
+  });
+}
+
+/** Reuse the clean-image gradient for every epsilon; never accumulate perturbations. */
+export function applyFgsmDirection(
+  pixels: tf.Tensor4D,
+  direction: tf.Tensor4D,
+  epsilon: number,
+): tf.Tensor4D {
+  if (!Number.isFinite(epsilon) || epsilon < 0 || epsilon > 1) {
+    throw new Error('Epsilon must be between 0 and 1');
+  }
+  if (pixels.shape.join(',') !== direction.shape.join(','))
+    throw new Error('Gradient shape mismatch');
+  return tf.tidy(() => tf.clipByValue(pixels.add(direction.mul(epsilon)), 0, 1) as tf.Tensor4D);
+}
+
+/** One-shot helper; returned tensor is owned by the caller. */
 export function fgsmAttack(
   pixelValues: tf.Tensor4D,
   w: WeightMap,
@@ -24,13 +48,8 @@ export function fgsmAttack(
   if (!Number.isFinite(epsilon) || epsilon < 0 || epsilon > 1) {
     throw new Error('Epsilon must be between 0 and 1');
   }
-  return tf.tidy(() => {
-    const lossFn = (x: tf.Tensor) => {
-      const logits = fullForward(x as tf.Tensor4D, w);
-      const oneHot = tf.oneHot([targetLabelIdx], NUM_CLASSES);
-      return tf.losses.softmaxCrossEntropy(oneHot, logits).asScalar();
-    };
-    const grad = tf.grad(lossFn)(pixelValues);
-    return tf.clipByValue(tf.add(pixelValues, tf.mul(tf.sign(grad), epsilon)), 0, 1) as tf.Tensor4D;
-  });
+  if (epsilon === 0) return pixelValues.clone();
+  return tf.tidy(() =>
+    applyFgsmDirection(pixelValues, fgsmDirection(pixelValues, w, targetLabelIdx), epsilon),
+  );
 }

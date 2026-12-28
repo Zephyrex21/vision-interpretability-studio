@@ -1,6 +1,6 @@
 import * as tf from '@tensorflow/tfjs';
 import { getWeights, fullForward } from './model';
-import { fgsmAttack } from './fgsm';
+import { fgsmDirection, applyFgsmDirection } from './fgsm';
 import { gradCamPlusPlus } from './gradcamPlusPlus';
 import type { GradCamPlusPlusResult } from './gradcamPlusPlus';
 import { imageToTensorNHWC } from './preprocess';
@@ -67,28 +67,66 @@ async function tensorToCanvas(pixelValues: tf.Tensor4D): Promise<HTMLCanvasEleme
 }
 
 /**
- * Full live-FGSM pipeline for an arbitrary uploaded image: classify it,
- * attack it against its own (current) prediction, classify the result.
- * Everything here runs a genuine gradient computation — there is no
- * precomputed data involved, unlike the Adversarial tab's sample gallery.
+ * Cache only CPU arrays and classification for a decoded image; weights remain
+ * shared by the existing loader. Weak keys let discarded uploads be collected.
+ * Every epsilon is applied to the original image, not the previous attack.
  */
+interface PreparedFgsm {
+  clean: TfjsClassification;
+  pixels: Float32Array;
+  direction: Float32Array;
+  shape: [number, number, number, number];
+}
+const preparedImages = new WeakMap<HTMLImageElement, Promise<PreparedFgsm>>();
+
+function prepareFgsm(source: HTMLImageElement): Promise<PreparedFgsm> {
+  let pending = preparedImages.get(source);
+  if (!pending) {
+    pending = (async () => {
+      const w = await getWeights();
+      const pixels = imageToTensorNHWC(source);
+      let direction: tf.Tensor4D | undefined;
+      try {
+        const clean = await classifyTensor(pixels, w);
+        direction = fgsmDirection(pixels, w, clean.predictedIndex);
+        return {
+          clean,
+          pixels: Float32Array.from(await pixels.data()),
+          direction: Float32Array.from(await direction.data()),
+          shape: pixels.shape,
+        };
+      } finally {
+        pixels.dispose();
+        direction?.dispose();
+      }
+    })().catch((error: unknown) => {
+      preparedImages.delete(source);
+      throw error;
+    });
+    preparedImages.set(source, pending);
+  }
+  return pending;
+}
+
 export async function runLiveFgsm(
   source: HTMLImageElement,
   epsilon: number,
 ): Promise<LiveAdversarialResult> {
   const w = await getWeights();
-  const pixelValues = imageToTensorNHWC(source);
-
+  const prepared = await prepareFgsm(source);
+  const pixelValues = tf.tensor4d(prepared.pixels, prepared.shape);
+  const direction = tf.tensor4d(prepared.direction, prepared.shape);
   let adversarialTensor: tf.Tensor4D | undefined;
   try {
-    const clean = await classifyTensor(pixelValues, w);
-    adversarialTensor = fgsmAttack(pixelValues, w, clean.predictedIndex, epsilon);
+    const clean = prepared.clean;
+    adversarialTensor = applyFgsmDirection(pixelValues, direction, epsilon);
     const adversarial = await classifyTensor(adversarialTensor, w);
     const cleanCanvas = await tensorToCanvas(pixelValues);
     const adversarialCanvas = await tensorToCanvas(adversarialTensor);
     return { clean, adversarial, cleanCanvas, adversarialCanvas, epsilon };
   } finally {
     pixelValues.dispose();
+    direction.dispose();
     adversarialTensor?.dispose();
   }
 }

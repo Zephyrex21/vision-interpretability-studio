@@ -16,7 +16,14 @@ const session = await ort.InferenceSession.create(new Uint8Array(await readFile(
 });
 const inputName = session.inputNames[0];
 const activation = '/backbone/layer4/layer4.1/relu_1/Relu_output_0';
-console.log(JSON.stringify({ ready: true, node: process.version, ort: ort.env.versions.web }));
+console.log(
+  JSON.stringify({
+    ready: true,
+    node: process.version,
+    ort: ort.env.versions.web,
+    rss_bytes: process.memoryUsage().rss,
+  }),
+);
 
 try {
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
@@ -53,6 +60,7 @@ try {
         JSON.stringify({
           logits: outputs.logits.dims,
           activation: withActivations ? outputs[activation].dims : null,
+          rss_bytes: process.memoryUsage().rss,
         }),
       );
     } finally {
