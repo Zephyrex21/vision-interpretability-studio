@@ -1,6 +1,6 @@
 # Vision Interpretability Studio — flagship roadmap
 
-Status: **Phases 0–10 implemented; release verification remaining**
+Status: **Phases 0–11 implementation complete; release candidate verification pending**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -146,4 +146,8 @@ Measured on two production builds with the same dependency lockfile, static JS/C
 
 Phase 9 CI revealed two E2E locator failures (ambiguous Research buttons and an implicit model-select label). Both have been corrected; Phase 10 adds mobile navigation/history coverage and guided example/focus unit tests. Browser validation is pending the new CI run.
 
-Next: Phase 11, release validation, model cards, demo and deployment smoke test.
+## Phase 11 — release candidate
+
+Unified model cards, a measured engineering case study, a guided demonstration, source-level candidate version 1.0.0-rc.1, changelog, release checklist and manual production smoke workflow. The smoke journey verifies the Research dashboard without classifier downloads, the live Grad-CAM result, sample changes and model session reuse. Phase 10's CI and production deployment passed; the live production check verified Research model switching and a genuine chain-saw inference.
+
+Candidate verification and outstanding physical-device, independent-user and independent-test work are tracked in the [release checklist](RELEASE_CHECKLIST.md). No GitHub tag, independent accuracy claim, recorded demo video or stable release is implied.

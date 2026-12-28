@@ -10,6 +10,8 @@
   <a href="https://vision-interpretability-studio.vercel.app"><strong>Live Studio</strong></a> ·
   <a href="ml/evaluation/results/imagenette-val-500.md">Benchmark</a> ·
   <a href="CASE_STUDY.md">Engineering case study</a> ·
+  <a href="docs/MODEL_CARDS.md">Model cards</a> ·
+  <a href="docs/DEMO_GUIDE.md">Demo guide</a> ·
   <a href="docs/ROADMAP_V2.md">Roadmap</a>
 </p>
 
@@ -21,6 +23,10 @@
 </p>
 
 ---
+
+## Release candidate
+
+**1.0.0-rc.1** · [Changelog](CHANGELOG.md) · [Release checklist](docs/RELEASE_CHECKLIST.md). The source-level candidate is not a stable release or a published GitHub tag.
 
 ## Overview
 
@@ -172,6 +178,8 @@ npm run test
 npm run build
 npx playwright install --with-deps chromium
 npm run test:e2e
+# After Vercel production is ready:
+npm run test:production
 ```
 
 The repository includes 87 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
@@ -214,7 +222,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; the research dashboard is implemented; the responsive workspace and guided examples are implemented; remaining work is release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; the research dashboard is implemented; the responsive workspace and guided examples are implemented; release candidate documentation and a repeatable production smoke workflow are implemented; independent evaluation, physical-device checks and release-gate verification remain. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 
