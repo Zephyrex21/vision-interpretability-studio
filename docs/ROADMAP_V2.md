@@ -1,6 +1,6 @@
 # Vision Interpretability Studio 2.0 — Phase 0
 
-Status: **technical direction established; UI/UX foundation prioritized by author**
+Status: **UI/UX foundation and Phase 1 implemented; Phase 2 validation benchmark available**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -79,4 +79,10 @@ Implemented shared training-aligned resize/crop geometry (182 shortest side, 160
 
 Local real-model smoke test (Node 24, ONNX WASM and TF.js CPU, identical constant 0.5 input, 160×160): 10 finite logits, max absolute difference 2.3842e-6, TF.js tensor count 45 before/after disposed inference output. This is a single synthetic-input check, not full benchmark parity. Browser E2E and dataset-level preprocessing/accuracy validation remain external gates. The model assets, dependencies and UI layout are unchanged.
 
-Next: Phase 2, reproducible held-out evaluation and attribution faithfulness. No retraining until the evaluation evidence warrants it.
+## Phase 2 — reproducible validation evidence
+
+Implemented an offline WASM evaluation runner, exact image/model hashes and manifest replay, classification/calibration metrics, and attribution deletion/insertion curves against a seeded random baseline. The balanced 500-image validation sample yielded 96.0% accuracy, macro F1 0.9600 and ECE 0.0202. On 30 images, Grad-CAM and Grad-CAM++ outperform random patch ordering on both AUC metrics. Five identical preprocessed inputs gave ONNX/TF.js maximum logit error 7.63e-6, 100% top-1 agreement, and unchanged tensor count. See [protocol and results](../ml/evaluation/README.md).
+
+Limitations: validation is not held out from checkpoint selection; the difference from the notebook's reported 88.2% is not yet reconciled. Independent test/OOD data and broader parity/browser measurements remain open. No retraining or additional model weights were introduced.
+
+Next: Phase 3, model adapters and explanation extensibility, subject to artifact/provenance checks.

@@ -1,0 +1,39 @@
+{
+  "count": 5,
+  "node": "v24.24.0",
+  "tfjs": "4.22.0",
+  "backend": "cpu",
+  "max_absolute_logit_error": 0.00000762939453125,
+  "mean_absolute_logit_error": 0.0000019153952598571776,
+  "top1_agreement": 1,
+  "tensors_before": 44,
+  "tensors_after": 44,
+  "records": [
+    {
+      "path": "n03888257/n03888257_15491.JPEG",
+      "max_absolute_logit_error": 0.000003814697265625,
+      "top1_agreement": true
+    },
+    {
+      "path": "n01440764/n01440764_20592.JPEG",
+      "max_absolute_logit_error": 0.000003814697265625,
+      "top1_agreement": true
+    },
+    {
+      "path": "n03888257/n03888257_35020.JPEG",
+      "max_absolute_logit_error": 0.0000029802322387695312,
+      "top1_agreement": true
+    },
+    {
+      "path": "n01440764/n01440764_3781.JPEG",
+      "max_absolute_logit_error": 0.00000762939453125,
+      "top1_agreement": true
+    },
+    {
+      "path": "n02102040/n02102040_3640.JPEG",
+      "max_absolute_logit_error": 0.0000057220458984375,
+      "top1_agreement": true
+    }
+  ],
+  "limitations": "Identical preprocessed inputs only; not a browser/PIL pixel-parity check."
+}

@@ -1,6 +1,6 @@
 # ml/
 
-Model training and interpretability math for Vision Interpretability Studio.
+Model training and interpretability math for Vision Interpretability Studio. For measured validation results and reproducibility commands, see the [evaluation pipeline](evaluation/README.md).
 
 ```
 ml/

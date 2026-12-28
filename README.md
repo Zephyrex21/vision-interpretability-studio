@@ -1,119 +1,152 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Vision Interpretability Studio" width="100%">
+  <img src="docs/banner.svg" alt="Vision Interpretability Studio — computer vision, explainability and model reliability" width="100%">
 </p>
-
-# Vision Interpretability Studio
-
-[![CI](https://github.com/Zephyrex21/vision-interpretability-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Zephyrex21/vision-interpretability-studio/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-
-**An interactive, 100% client-side tool for seeing inside a trained vision model** — six different ways to watch a ResNet-18 explain itself, live in your browser. No backend, no upload, no cost.
-
-**[Live demo →](https://vision-interpretability-studio.vercel.app)** · **[Full engineering write-up →](./CASE_STUDY.md)**
-
-![Homepage](docs/screenshots/homepage.png)
-
-## What it does
-
-Six tabs, each a genuinely different interpretability technique — not six variations on the same trick:
-
-| Tab | What it shows |
-| --- | --- |
-| **Grad-CAM** | Coarse class activation regions (upsampled from a 5×5 map) |
-| **Layers** | Network depth and how attention changes through the model |
-| **Features** | What individual filters learned to detect |
-| **Adversarial** | How an invisible pixel perturbation can flip a prediction |
-| **Compare** | Live Grad-CAM alongside true gradient-based Grad-CAM++ |
-| **Occlusion** | Black-box confidence-drop sensitivity without gradients or model internals |
-
-<p>
-  <img src="docs/screenshots/gradcam-tab.png" alt="Grad-CAM tab" width="49%" />
-  <img src="docs/screenshots/feature-gallery-tab.png" alt="Feature gallery tab" width="49%" />
-</p>
-
-## Architecture
 
 <p align="center">
-  <img src="docs/architecture.svg" alt="Vision Interpretability Studio architecture" width="100%">
+  <strong>A browser-native research workbench for understanding how a vision model makes decisions.</strong>
 </p>
 
-The application is intentionally client-side: ONNX Runtime Web handles normal inference and exact zero-gradient Grad-CAM, while a hand-ported TensorFlow.js model provides the gradients required for Grad-CAM++ and adversarial attacks. A black-box occlusion pipeline requires neither gradients nor model internals.
+<p align="center">
+  <a href="https://vision-interpretability-studio.vercel.app"><strong>Live Studio</strong></a> ·
+  <a href="ml/evaluation/results/imagenette-val-500.md">Benchmark</a> ·
+  <a href="CASE_STUDY.md">Engineering case study</a> ·
+  <a href="docs/ROADMAP_V2.md">Roadmap</a>
+</p>
 
-## Why this is more than a Grad-CAM demo
+<p align="center">
+  <a href="https://github.com/Zephyrex21/vision-interpretability-studio/actions/workflows/ci.yml"><img src="https://github.com/Zephyrex21/vision-interpretability-studio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-818cf8?style=flat-square" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Inference-ONNX%20%2B%20TF.js-6366f1?style=flat-square" alt="ONNX and TensorFlow.js">
+  <img src="https://img.shields.io/badge/Processing-On%20device-0d9488?style=flat-square" alt="On-device processing">
+</p>
 
-Plain ONNX Runtime — including `onnxruntime-web`, the engine this app runs on — is **inference-only**. No backpropagation, so live gradient-based interpretability is not available out of the box.
+---
 
-This project solves that constraint in three different ways:
+## Overview
 
-- **Exact zero-gradient Grad-CAM:** for a network ending in `GlobalAveragePool → Linear`, Grad-CAM's gradient weights are proportional to the Linear layer's weights, yielding the same normalized class activation map from a single forward pass. This is not pixel-exact or causal evidence.
-- **Gradient-capable TensorFlow.js model:** a hand-ported copy of the same model supports Grad-CAM++ and adversarial attacks, with numerical verification against the original implementation.
-- **Black-box occlusion:** confidence-drop sensitivity requires no gradients, weights, or access to model internals.
+Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through six interactive inspection workflows. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
 
-Read the full engineering analysis in **[CASE_STUDY.md](./CASE_STUDY.md)**.
+Inference operates locally in the browser without an image-upload API or inference backend. The application combines an exported ONNX model with a gradient-capable TensorFlow.js implementation of the same network.
 
-## Tech stack
+## Research evidence
 
-React · TypeScript · Vite · ONNX Runtime Web · TensorFlow.js · Framer Motion · Vitest · Playwright · PyTorch · GitHub Actions · Vercel
+The evaluation runner measures the shipped model on a reproducible, class-balanced sample of Imagenette validation images (seed 42, 50 per class).
 
-## Quick start
+| Classification · 500 images | Measured result |
+| :--- | ---: |
+| Top-1 accuracy | **96.00%** (480/500) |
+| Macro F1 | 0.9600 |
+| Macro recall | 0.9600 |
+| Expected calibration error (10 bins) | 0.0202 |
+| Multiclass Brier score | 0.0647 |
+| Negative log-likelihood | 0.1461 |
 
-Requires **Node.js 20+**.
+| Attribution · 30 images | Insertion AUC ↑ | Deletion AUC ↓ | Flip similarity ↑ |
+| :--- | ---: | ---: | ---: |
+| Grad-CAM | **0.7270** | **0.3761** | 0.8503 |
+| Grad-CAM++ | 0.7231 | 0.3931 | 0.8450 |
+| Seeded random baseline | 0.5643 | 0.5343 | — |
+
+Both class-activation methods outperform random ordering under the specified gray-patch perturbation protocol. ONNX WASM and TF.js CPU also achieve **5/5 top-1 agreement**, with maximum absolute logit error of **7.63 × 10⁻⁶** on identical preprocessed inputs.
+
+> **Interpretation:** the original training notebook reports 88.2% best validation accuracy. The new 96% measurement uses a different, balanced sample/evaluation protocol; it is not proof of an accuracy improvement or independent test performance. The original validation split was used for checkpoint selection. Attribution AUC is protocol-dependent and does not establish causal explanations.
+
+[Full benchmark report](ml/evaluation/results/imagenette-val-500.md) · [Machine-readable results](ml/evaluation/results/imagenette-val-500.json) · [Numerical parity](ml/evaluation/results/imagenette-parity-5.json) · [Reproduce the benchmark](ml/evaluation/README.md)
+
+## The workbench
+
+| Module | Purpose |
+| :--- | :--- |
+| **Grad-CAM** | Inspect coarse class-specific activation regions |
+| **Layer Explorer** | Compare spatial activations across network depth |
+| **Feature Gallery** | Explore precomputed visualizations of learned filters |
+| **Adversarial Lab** | Examine prediction sensitivity under FGSM perturbations |
+| **Method Comparison** | Compare live Grad-CAM and Grad-CAM++ for the same target |
+| **Occlusion Analysis** | Measure confidence changes when regions are masked |
+
+## Engineering architecture
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="Model inference and explanation architecture" width="100%">
+</p>
+
+- **ONNX Runtime Web:** standard inference, access to final convolutional activations, and a single-forward-pass equivalent of Grad-CAM for the GAP/linear classifier head.
+- **TensorFlow.js:** gradient-enabled, hand-ported ResNet-18 for gradient-based explanations and adversarial perturbations.
+- **Black-box occlusion:** confidence-drop maps without gradients or access to internal feature maps.
+- **Evaluation pipeline:** Python metric orchestration, locally executed ONNX WASM inference, deterministic manifests and machine-readable reports.
+
+**Stack:** React · TypeScript · Vite · ONNX Runtime Web · TensorFlow.js · PyTorch · Framer Motion · Vitest · Playwright · GitHub Actions · Vercel
+
+## Run locally
+
+Node.js 22.12+ (Node 24 recommended).
 
 ```bash
 git clone https://github.com/Zephyrex21/vision-interpretability-studio.git
 cd vision-interpretability-studio/apps/web
-npm install
+npm ci
 npm run dev
 ```
 
-Open the printed URL. The Grad-CAM tab loads a sample image and runs real inference automatically. The first load downloads the model and WASM runtime; browser caching handles subsequent loads.
+Open the local URL. The first inference initializes the model and WASM runtime; subsequent loads can benefit from browser caching.
 
-## Testing
+### Reproduce the evaluation
 
-The project has **60 unit tests** with Vitest and a Playwright end-to-end suite covering real browser model inference and homepage behavior.
+From the repository root, with web dependencies installed and the Imagenette 160 validation dataset extracted:
 
 ```bash
+python -m pip install -r ml/evaluation/requirements.txt
+python ml/evaluation/evaluate.py \
+  --dataset-root /path/to/imagenette2-160/val \
+  --manifest ml/evaluation/results/imagenette-val-500.json \
+  --explain 30 --output /tmp/vision-evaluation.json \
+  --parity-dir /tmp/vision-parity
+node apps/web/scripts/evaluation-parity.mjs \
+  /tmp/vision-parity /tmp/vision-parity.json
+```
+
+See the [evaluation protocol](ml/evaluation/README.md) for dataset provenance, metrics and limitations.
+
+## Quality and testing
+
+```bash
+cd apps/web
 npm run format:check
 npm run lint
-npx tsc -b
 npm run test
 npm run build
-
 npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-CI runs formatting, linting, typechecking, unit tests, build, browser E2E tests, and the `ml/` numerical math tests on every push and pull request.
+The repository includes 60 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
 
-## The model
-
-A **ResNet-18 trained from scratch** on Imagenette, reaching **88.2% validation accuracy**. Training code and the notebook are available in [`ml/`](./ml).
-
-## Repo layout
+## Repository guide
 
 ```text
-vision-interpretability-studio/
-├── apps/
-│   └── web/                  # React + Vite + TypeScript application
-│       ├── src/
-│       │   ├── pages/        # HomePage and StudioPage
-│       │   ├── components/   # Workbench, visualizations and UI
-│       │   ├── lib/          # ONNX inference + Grad-CAM rendering
-│       │   ├── data/         # Labels, weights and visualization metadata
-│       │   ├── state/        # Theme and workbench state
-│       │   └── styles/       # Design tokens and global styles
-│       ├── e2e/              # Playwright browser tests
-│       └── public/           # Models and sample assets
-├── ml/                       # PyTorch training + interpretability math
-├── docs/screenshots/         # README screenshots
-├── docs/architecture.svg    # High-level architecture diagram
-└── .github/workflows/       # CI pipeline
+apps/web/              React application and inference engines
+  src/lib/             Model execution and explanation algorithms
+  scripts/             Offline WASM bridge and TF.js parity
+  public/models/       Exported weights and explanation assets
+  e2e/                 Browser integration tests
+ml/
+  notebooks/           Original training and export workflow
+  src/                 Python reference algorithms
+  evaluation/          Reproducible evaluation, tests and results
+docs/                  Architecture and development roadmap
+.github/workflows/     Continuous integration
 ```
 
-## Design
+## Model and limitations
 
-A responsive light/dark design system with restrained shadows, shared surface tokens and a procedural neural-network hero animation that does not require loading model weights. The six existing inspection tools remain available in a compact workbench. See `apps/web/src/styles/tokens.css` for the design tokens and [the v2 roadmap](docs/ROADMAP_V2.md) for planned improvements.
+The original model is a ResNet-18 trained from scratch on the ten-class Imagenette dataset. The [Kaggle notebook](https://www.kaggle.com/code/saurabhrajshekhar/vision-interpretability-studio-onnx) and [repository notebook](ml/notebooks/vision_interpretability_phase1.ipynb) document training and export. The evaluation is not a claim of general-purpose image recognition, independent test accuracy, or out-of-distribution reliability. Browser/PIL interpolation can differ, and coarse activation maps are not pixel-exact causal evidence.
 
-## License
+## Roadmap
 
-MIT © [Zephyrex21](https://github.com/Zephyrex21) — see [LICENSE](./LICENSE).
+Correctness foundations and validation benchmarking are implemented. Upcoming work includes model adapters, new explanation methods, robustness sweeps, runtime profiling and report export. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+
+---
+
+<p align="center">
+  Built by <a href="https://github.com/Zephyrex21">Saurabh Raj Shekhar</a> · <a href="LICENSE">MIT License</a>
+</p>

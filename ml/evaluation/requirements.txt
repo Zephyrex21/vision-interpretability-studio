@@ -1,0 +1,4 @@
+# Lightweight evaluation environment; no training/GPU packages.
+numpy>=1.26,<3
+Pillow>=10,<14
+pytest>=8,<10
