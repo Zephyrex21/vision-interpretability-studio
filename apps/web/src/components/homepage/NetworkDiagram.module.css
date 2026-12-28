@@ -1,18 +1,66 @@
-.svg {
+.scene {
+  position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1.05;
+  min-width: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 48% 45%, var(--accent-soft), transparent 65%),
+    radial-gradient(ellipse at 82% 44%, var(--network-aura), transparent 54%);
+  --network-aura: rgba(70, 173, 209, 0.12);
+  --network-grid: rgba(82, 71, 142, 0.12);
+}
+
+:global([data-theme='dark']) .scene {
+  --network-aura: rgba(71, 199, 244, 0.12);
+  --network-grid: rgba(173, 154, 238, 0.16);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--network-grid) 1px, transparent 1px);
+  background-size: 21px 21px;
+  mask-image: radial-gradient(ellipse at center, black 15%, transparent 75%);
+  pointer-events: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0 0 46px;
+  width: 100%;
+  height: calc(100% - 46px);
   display: block;
-  overflow: visible;
 }
 
-.edge {
-  stroke: var(--accent);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 1;
+  padding: 0 9% 12px;
+  font: 600 0.7rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
 }
 
-.node {
-  filter: drop-shadow(0 0 4px currentColor);
-  stroke: var(--surface-canvas);
-  stroke-width: 1.5;
+.note {
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 480px) {
+  .caption {
+    padding-inline: 3%;
+    font-size: 0.6rem;
+  }
 }

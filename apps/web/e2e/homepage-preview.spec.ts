@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('homepage preview, theme and mobile layout work without downloading models', async ({
-  page,
-}) => {
+test('neural hero, theme and mobile layout work without downloading models', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const modelRequests: string[] = [];
   page.on('request', (request) => {
@@ -12,18 +10,16 @@ test('homepage preview, theme and mobile layout work without downloading models'
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /see beyond the prediction/i })).toBeVisible();
-  const original = page.getByRole('button', { name: 'Original', exact: true });
-  const explanation = page.getByRole('button', { name: 'Explanation', exact: true });
-  await expect(explanation).toHaveAttribute('aria-pressed', 'true');
-  await original.click();
-  await expect(original).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Original sample', { exact: true })).toBeVisible();
-  await explanation.click();
-  await expect(explanation).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('link', { name: /compare live/i })).toHaveAttribute(
+  await expect(page.getByTestId('neural-network-visual').locator('canvas')).toBeVisible();
+  await expect(page.getByText('Illustrative neural signal flow')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Launch the Studio', exact: true })).toHaveAttribute(
     'href',
-    '/app?tab=compare',
+    '/app',
   );
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg?v=2');
+  await expect(page.getByTestId('rotating-headline')).toHaveText('the pixels.', {
+    timeout: 7000,
+  });
   const themeBefore = await page.locator('html').getAttribute('data-theme');
   await page.getByRole('button', { name: /switch to .* theme/i }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', themeBefore ?? '');

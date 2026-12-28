@@ -1,16 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Code2, Eye, Lock } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Code2, Lock } from 'lucide-react';
+import { NetworkDiagram } from './NetworkDiagram';
 import styles from './Hero.module.css';
 
 const GITHUB_URL = 'https://github.com/Zephyrex21/vision-interpretability-studio';
-const SOURCE = '/samples/sample_02_English_springer.jpg';
-const EXPLANATION = '/models/compare/gradcam_pp_02_English_springer.png';
+const HEADLINES = ['the prediction.', 'the pixels.', 'the model.', 'the confidence.'];
 
 export function Hero() {
-  const [showExplanation, setShowExplanation] = useState(true);
+  const [headline, setHeadline] = useState(0);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const interval = window.setInterval(() => {
+      if (!document.hidden) setHeadline((index) => (index + 1) % HEADLINES.length);
+    }, 3200);
+    return () => window.clearInterval(interval);
+  }, [reducedMotion]);
 
   return (
     <section id="top" className={styles.hero}>
@@ -26,7 +34,25 @@ export function Hero() {
             Private by design · runs in your browser
           </span>
           <h1 className={styles.title}>
-            See beyond <span>the prediction.</span>
+            See beyond <span className={styles.srOnly}>the prediction.</span>
+            <span
+              className={styles.headlineSlot}
+              aria-hidden="true"
+              data-testid="rotating-headline"
+            >
+              <AnimatePresence initial={false} mode="wait">
+                <motion.span
+                  key={reducedMotion ? 0 : headline}
+                  className={styles.gradientLine}
+                  initial={reducedMotion ? false : { opacity: 0, y: 16, filter: 'blur(5px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
+                  transition={{ duration: reducedMotion ? 0 : 0.3, ease: 'easeOut' }}
+                >
+                  {HEADLINES[reducedMotion ? 0 : headline]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
           </h1>
           <p className={styles.subtitle}>
             Explore what a trained vision model responds to, compare explanations and test its
@@ -69,50 +95,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <div className={styles.visualHeader}>
-            <span className={styles.visualIcon}>
-              <Eye size={18} aria-hidden="true" />
-            </span>
-            <div>
-              <span className={styles.visualTitle}>Model inspection</span>
-              <span className={styles.visualCaption}>ResNet-18 · Imagenette</span>
-            </div>
-            <span className={styles.previewTag}>Sample preview</span>
-          </div>
-          <div className={styles.imageStage}>
-            <img src={SOURCE} alt="English springer sample image" className={styles.image} />
-            <img
-              src={EXPLANATION}
-              alt="Precomputed Grad-CAM++ heatmap for the English springer sample"
-              className={`${styles.image} ${styles.explanation}`}
-              style={{ opacity: showExplanation ? 1 : 0 }}
-              aria-hidden={!showExplanation}
-            />
-            <span className={styles.imageLabel}>
-              {showExplanation ? 'Grad-CAM++ · precomputed' : 'Original sample'}
-            </span>
-          </div>
-          <div className={styles.visualFooter}>
-            <div className={styles.segmented} role="group" aria-label="Preview mode">
-              <button
-                type="button"
-                aria-pressed={!showExplanation}
-                onClick={() => setShowExplanation(false)}
-              >
-                Original
-              </button>
-              <button
-                type="button"
-                aria-pressed={showExplanation}
-                onClick={() => setShowExplanation(true)}
-              >
-                Explanation
-              </button>
-            </div>
-            <Link to="/app?tab=compare" className={styles.previewLink}>
-              Compare live <ArrowRight size={14} />
-            </Link>
-          </div>
+          <NetworkDiagram />
         </motion.div>
       </div>
     </section>
