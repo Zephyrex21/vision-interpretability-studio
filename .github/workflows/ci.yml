@@ -40,6 +40,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Static route bundle budgets
+        run: node scripts/bundle-report.mjs --check
+
   e2e:
     runs-on: ubuntu-latest
     defaults:

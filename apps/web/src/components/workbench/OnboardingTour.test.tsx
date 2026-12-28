@@ -49,6 +49,38 @@ describe('OnboardingTour', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
+  it('contains keyboard focus and restores it on dismissal', async () => {
+    const user = userEvent.setup();
+    const onDismiss = vi.fn();
+    const { rerender } = render(
+      <>
+        <button>Open help</button>
+        <OnboardingTour open={false} onDismiss={onDismiss} />
+      </>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Open help' });
+    trigger.focus();
+    rerender(
+      <>
+        <button>Open help</button>
+        <OnboardingTour open={true} onDismiss={onDismiss} />
+      </>,
+    );
+    const close = screen.getByRole('button', { name: /start exploring/i });
+    expect(close).toHaveFocus();
+    await user.tab();
+    expect(close).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(close).toHaveFocus();
+    rerender(
+      <>
+        <button>Open help</button>
+        <OnboardingTour open={false} onDismiss={onDismiss} />
+      </>,
+    );
+    expect(trigger).toHaveFocus();
+  });
+
   it('calls onDismiss when Escape is pressed', async () => {
     const user = userEvent.setup();
     const { onDismiss } = renderTour(true);

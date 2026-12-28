@@ -71,7 +71,7 @@ describe('WorkbenchShell', () => {
   it('shows the live-vs-precomputed explanation on the compare tab', async () => {
     const user = userEvent.setup();
     renderShell();
-    await user.click(screen.getByRole('button', { name: /^Compare/ }));
+    await user.click(screen.getByRole('button', { name: 'Compare' }));
     expect(
       await screen.findByText(/computed fresh, right now, in your browser/i),
     ).toBeInTheDocument();
@@ -92,6 +92,16 @@ describe('WorkbenchShell', () => {
     await user.selectOptions(screen.getByLabelText('Explanation model'), 'pooled-mlp');
     expect(screen.getByLabelText('Method')).toBeDisabled();
     expect(screen.getByText(/pooled MLP supports classification only/i)).toBeInTheDocument();
+  });
+
+  it('selects the shared sample and tool from a guided example', async () => {
+    window.localStorage.setItem('vis-studio-onboarding-seen', 'true');
+    const user = userEvent.setup();
+    renderShell();
+    await user.click(screen.getByText('Guided examples', { exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Hide parts of a dog' }));
+    expect(screen.getByTestId('tab-what-if')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('Shared image')).toHaveValue('sample_02_English_springer.jpg');
   });
 
   it('reopens the onboarding tour from the header help button even after it was dismissed', async () => {

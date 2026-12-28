@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'vis-studio-onboarding-seen';
 
@@ -42,12 +42,10 @@ export function useOnboardingTour(): OnboardingTourState {
     }
   }, []);
 
-  return {
-    isOpen,
-    openTour: () => setIsOpen(true),
-    dismissTour: () => {
-      markOnboardingSeen();
-      setIsOpen(false);
-    },
-  };
+  const openTour = useCallback(() => setIsOpen(true), []);
+  const dismissTour = useCallback(() => {
+    markOnboardingSeen();
+    setIsOpen(false);
+  }, []);
+  return { isOpen, openTour, dismissTour };
 }

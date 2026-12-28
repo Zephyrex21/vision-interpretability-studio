@@ -179,6 +179,7 @@ function Classification() {
         <label>
           Model{' '}
           <select
+            aria-label="Model"
             value={model}
             onChange={(e) => {
               setModel(e.target.value as Model);

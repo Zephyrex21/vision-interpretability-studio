@@ -18,7 +18,10 @@ test('explains a real prediction and compares equal-area masks on the chosen cla
   await expect(result).toContainText('Both masks cover 20%');
   await expect(result.getByRole('img')).toHaveCount(3);
   await expect(result).toContainText('not proof');
-  await page.getByRole('button', { name: 'Research', exact: true }).click();
+  await page
+    .getByLabel('Explanation detail')
+    .getByRole('button', { name: 'Research', exact: true })
+    .click();
   await expect(result).toContainText('Signed score drop');
   await page.getByRole('button', { name: /Use sample image: parachute/i }).click();
   await expect(result).toHaveCount(0);

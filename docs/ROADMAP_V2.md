@@ -1,6 +1,6 @@
 # Vision Interpretability Studio — flagship roadmap
 
-Status: **Phases 0–4 foundations and Phase 5 decision evidence implemented; expanded roadmap below**
+Status: **Phases 0–10 implemented; release verification remaining**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -138,4 +138,12 @@ The lazy Research workspace consolidates all committed validation evidence into 
 
 A deterministic standard-library generator verifies source manifest and artifact hashes, sample identities and metric consistency; the CI Python test checks for stale snapshots. The dashboard explicitly distinguishes notebook-reported 88.2% from 96.0% on the later balanced validation sample; independent test and genuine OOD evaluation are still unavailable. This phase organizes existing measured evidence rather than rerunning expensive benchmarks. The Phase 8 CI run passed all three jobs (web build/test, Python math, browser E2E).
 
-Next: Phase 10, premium experience and performance refinement.
+## Phase 10 — premium experience
+
+Grouped navigation (explanations, prediction tests, comparison/research), a responsive sidebar, three curated sample journeys, URL-synchronized tool selection, reduced-motion support, and keyboard focus containment/return in onboarding. Shared image and target are not serialized into URLs, preserving session privacy. No dependency or new model assets were added.
+
+Measured on two production builds with the same dependency lockfile, static JS/CSS gzip-9 sizes dropped from 206.4 to 133.3 KiB on Home and 219.3 to 148.3 KiB on Research; Grad-CAM changed from 216.6 to 217.7 KiB. Removing manual ONNX chunk grouping prevents shared utilities from pulling the inference engine into these reading routes. A manifest-based report and CI budgets (150 KiB Home, 165 KiB Research) guard against regression. This is not a Lighthouse score, browser latency measurement, or physical-device check.
+
+Phase 9 CI revealed two E2E locator failures (ambiguous Research buttons and an implicit model-select label). Both have been corrected; Phase 10 adds mobile navigation/history coverage and guided example/focus unit tests. Browser validation is pending the new CI run.
+
+Next: Phase 11, release validation, model cards, demo and deployment smoke test.

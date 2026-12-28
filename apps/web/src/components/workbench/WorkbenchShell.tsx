@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
+  ArrowUpRight,
   BookOpen,
   Eye,
   Flame,
@@ -130,8 +131,20 @@ const TABS: {
 
 import { ExperimentBar } from './ExperimentBar';
 
+const GROUPS: { label: string; ids: VisualizationTab[] }[] = [
+  { label: 'Explore explanations', ids: ['gradcam', 'layers', 'features'] },
+  { label: 'Test predictions', ids: ['what-if', 'occlusion', 'adversarial'] },
+  { label: 'Compare & research', ids: ['compare', 'model-lab', 'research'] },
+];
+const EXAMPLES: { label: string; filename: string; tab: VisualizationTab }[] = [
+  { label: 'Explain a parachute', filename: 'sample_01_parachute.jpg', tab: 'gradcam' },
+  { label: 'Hide parts of a dog', filename: 'sample_02_English_springer.jpg', tab: 'what-if' },
+  { label: 'Compare models on a truck', filename: 'sample_04_garbage_truck.jpg', tab: 'model-lab' },
+];
+
 export function WorkbenchShell() {
-  const { activeTab, setActiveTab, image, target } = useWorkbench();
+  const { activeTab, setActiveTab, image, target, selectSample, setTarget } = useWorkbench();
+  const reducedMotion = useReducedMotion();
   const { isOpen, openTour, dismissTour } = useOnboardingTour();
   const active = TABS.find((t) => t.id === activeTab)!;
 
@@ -163,67 +176,101 @@ export function WorkbenchShell() {
         </div>
       </header>
 
-      <nav
-        className={`${styles.tabs} glass-panel-strong thin-scroll`}
-        aria-label="Visualization mode"
-      >
-        {TABS.map((tab) => {
-          const isActive = tab.id === activeTab;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              data-testid={`tab-${tab.id}`}
-              className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ''}`}
-              aria-pressed={isActive}
-              onClick={() => setActiveTab(tab.id)}
+      <div className={styles.workspace}>
+        <aside className={styles.sidebar}>
+          <nav className={`${styles.tabs} glass-panel-strong`} aria-label="Visualization mode">
+            {GROUPS.map((group) => (
+              <div className={styles.group} key={group.label}>
+                <p className={styles.groupLabel}>{group.label}</p>
+                <div className={styles.groupButtons}>
+                  {group.ids.map((id) => {
+                    const tab = TABS.find((item) => item.id === id)!;
+                    const Icon = tab.icon;
+                    const isActive = id === activeTab;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        data-testid={`tab-${id}`}
+                        className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ''}`}
+                        aria-pressed={isActive}
+                        onClick={() => setActiveTab(id)}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId={reducedMotion ? undefined : 'tab-indicator'}
+                            className={styles.tabIndicator}
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          />
+                        )}
+                        <span className={styles.tabContent}>
+                          <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
+                          <span>{tab.label}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+          <details className={`${styles.examples} glass-panel`}>
+            <summary>Guided examples</summary>
+            <div className={styles.exampleList}>
+              {EXAMPLES.map((example) => (
+                <button
+                  type="button"
+                  key={example.label}
+                  onClick={() => {
+                    selectSample(example.filename);
+                    setTarget(null);
+                    setActiveTab(example.tab);
+                  }}
+                >
+                  <span>{example.label}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </details>
+        </aside>
+        <div className={styles.content}>
+          <ExperimentBar />
+          <main className={`${styles.stage} glass-panel`}>
+            <motion.div
+              key={
+                active.id +
+                ':' +
+                image.id +
+                (active.id === 'gradcam' || active.id === 'what-if' ? ':' + target : '')
+              }
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25, ease: [0.4, 0, 0.2, 1] }}
             >
-              {isActive && (
-                <motion.span
-                  layoutId="tab-indicator"
-                  className={styles.tabIndicator}
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                />
-              )}
-              <span className={styles.tabContent}>
-                <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
-                <span className={styles.tabLabel}>{tab.label}</span>
-                {tab.status === 'soon' && <span className={styles.soonBadge}>soon</span>}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+              <p className={styles.stageCaption}>{active.caption}</p>
 
-      <ExperimentBar />
-      <main className={`${styles.stage} glass-panel`}>
-        <motion.div
-          key={
-            active.id +
-            ':' +
-            image.id +
-            (active.id === 'gradcam' || active.id === 'what-if' ? ':' + target : '')
-          }
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-        >
-          <p className={styles.stageCaption}>{active.caption}</p>
-
-          <Suspense fallback={<div className={styles.tabLoading}>Loading {active.label}…</div>}>
-            {active.id === 'gradcam' && <GradCamView />}
-            {active.id === 'layers' && <LayersView />}
-            {active.id === 'features' && <FeatureVizView />}
-            {active.id === 'adversarial' && <AdversarialView />}
-            {active.id === 'compare' && <CompareView />}
-            {active.id === 'occlusion' && <OcclusionView />}
-            {active.id === 'model-lab' && <ModelLabView />}
-            {active.id === 'what-if' && <CounterfactualView />}
-            {active.id === 'research' && <ResearchDashboard />}
-          </Suspense>
-        </motion.div>
-      </main>
+              <Suspense
+                fallback={
+                  <div role="status" className={styles.tabLoading}>
+                    Loading {active.label}…
+                  </div>
+                }
+              >
+                {active.id === 'gradcam' && <GradCamView />}
+                {active.id === 'layers' && <LayersView />}
+                {active.id === 'features' && <FeatureVizView />}
+                {active.id === 'adversarial' && <AdversarialView />}
+                {active.id === 'compare' && <CompareView />}
+                {active.id === 'occlusion' && <OcclusionView />}
+                {active.id === 'model-lab' && <ModelLabView />}
+                {active.id === 'what-if' && <CounterfactualView />}
+                {active.id === 'research' && <ResearchDashboard />}
+              </Suspense>
+            </motion.div>
+          </main>
+        </div>
+      </div>
     </div>
   );
 }

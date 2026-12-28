@@ -174,7 +174,19 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-The repository includes 85 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+The repository includes 87 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+
+## Workspace experience and performance
+
+Tools are grouped by purpose, with a desktop analysis rail and wrapping touch-sized mobile controls. Guided examples select a real sample and activate the relevant experiment; tool URLs support browser history and deep linking. Images and experiment history remain session-local.
+
+| Initial static route assets (gzip) | Phase 9 | Phase 10 |
+| --- | ---: | ---: |
+| Home | 206.4 KiB | 133.3 KiB |
+| Research | 219.3 KiB | 148.3 KiB |
+| Grad-CAM | 216.6 KiB | 217.7 KiB |
+
+Reproduce with `npm run build && node scripts/bundle-report.mjs --check` from `apps/web`. These are summed gzip-9 sizes of static JS/CSS dependencies in the Vite manifest, not network timings or model downloads. Home and Research no longer pull in the inference runtime eagerly; Grad-CAM still loads its required engine. Live performance and physical-device accessibility remain to be checked.
 
 ## Repository guide
 
@@ -202,7 +214,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; the research dashboard is implemented; upcoming work includes experience refinement and release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; the research dashboard is implemented; the responsive workspace and guided examples are implemented; remaining work is release validation. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 

@@ -11,6 +11,22 @@ export type VisualizationTab =
   | 'what-if'
   | 'research';
 
+const VALID_TABS: VisualizationTab[] = [
+  'gradcam',
+  'layers',
+  'features',
+  'adversarial',
+  'compare',
+  'occlusion',
+  'model-lab',
+  'what-if',
+  'research',
+];
+
+export function normalizeTab(tab?: string | null): VisualizationTab {
+  return VALID_TABS.includes(tab as VisualizationTab) ? (tab as VisualizationTab) : 'gradcam';
+}
+
 export interface SharedImage {
   id: number;
   url: string;

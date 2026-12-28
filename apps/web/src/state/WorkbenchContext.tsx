@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SAMPLE_IMAGES, sampleImageUrl } from '../data/sampleImages';
-import { WorkbenchContext } from './workbench-context';
+import { WorkbenchContext, normalizeTab } from './workbench-context';
 import type {
   Experiment,
   ExperimentInput,
@@ -11,30 +11,20 @@ import type {
 } from './workbench-context';
 
 export type { VisualizationTab, WorkbenchState } from './workbench-context';
-const VALID_TABS: VisualizationTab[] = [
-  'gradcam',
-  'layers',
-  'features',
-  'adversarial',
-  'compare',
-  'occlusion',
-  'model-lab',
-  'what-if',
-  'research',
-];
-
 export function WorkbenchProvider({
   children,
   initialTab,
+  controlledTab,
+  onTabChange,
 }: {
   children: ReactNode;
   initialTab?: string | null;
+  controlledTab?: VisualizationTab;
+  onTabChange?: (tab: VisualizationTab) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<VisualizationTab>(
-    VALID_TABS.includes(initialTab as VisualizationTab)
-      ? (initialTab as VisualizationTab)
-      : 'gradcam',
-  );
+  const [localTab, setLocalTab] = useState<VisualizationTab>(() => normalizeTab(initialTab));
+  const activeTab = controlledTab ?? localTab;
+  const setActiveTab = onTabChange ?? setLocalTab;
   const [image, setImage] = useState<SharedImage>(() => ({
     id: 0,
     url: sampleImageUrl(SAMPLE_IMAGES[0].filename),
@@ -104,7 +94,17 @@ export function WorkbenchProvider({
       recordExperiment,
       clearHistory,
     }),
-    [activeTab, image, selectSample, selectFile, target, history, recordExperiment, clearHistory],
+    [
+      activeTab,
+      setActiveTab,
+      image,
+      selectSample,
+      selectFile,
+      target,
+      history,
+      recordExperiment,
+      clearHistory,
+    ],
   );
   return <WorkbenchContext.Provider value={value}>{children}</WorkbenchContext.Provider>;
 }

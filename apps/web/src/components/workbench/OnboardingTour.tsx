@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import styles from './OnboardingTour.module.css';
 
 const HIGHLIGHTS = [
@@ -35,17 +35,41 @@ interface OnboardingTourProps {
  * button elsewhere would have no way to trigger.
  */
 export function OnboardingTour({ open, onDismiss }: OnboardingTourProps) {
+  const reducedMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onDismiss();
+      if (e.key === 'Tab') {
+        const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
+        );
+        if (!controls?.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (
+          !dialogRef.current?.contains(document.activeElement) ||
+          (e.shiftKey ? document.activeElement === first : document.activeElement === last)
+        ) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
   }, [open, onDismiss]);
 
   return (
@@ -59,14 +83,17 @@ export function OnboardingTour({ open, onDismiss }: OnboardingTourProps) {
           onClick={onDismiss}
         >
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="onboarding-title"
             className={styles.card}
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+            transition={
+              reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 28 }
+            }
             onClick={(e) => e.stopPropagation()}
           >
             <p className={styles.eyebrow}>Welcome</p>
