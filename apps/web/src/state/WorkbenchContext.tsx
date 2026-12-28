@@ -12,6 +12,7 @@ const VALID_TABS: VisualizationTab[] = [
   'adversarial',
   'compare',
   'occlusion',
+  'model-lab',
 ];
 
 /**

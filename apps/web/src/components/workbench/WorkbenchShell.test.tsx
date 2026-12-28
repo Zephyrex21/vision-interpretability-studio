@@ -25,9 +25,17 @@ describe('WorkbenchShell', () => {
     expect(screen.getByText(/see inside the model/i)).toBeInTheDocument();
   });
 
-  it('renders all six visualization tabs', () => {
+  it('renders all seven visualization tabs', () => {
     renderShell();
-    for (const label of ['Grad-CAM', 'Layers', 'Features', 'Adversarial', 'Compare', 'Occlusion']) {
+    for (const label of [
+      'Grad-CAM',
+      'Layers',
+      'Features',
+      'Adversarial',
+      'Compare',
+      'Occlusion',
+      'Model Lab',
+    ]) {
       expect(screen.getByRole('button', { name: new RegExp(label) })).toBeInTheDocument();
     }
   });
@@ -72,6 +80,16 @@ describe('WorkbenchShell', () => {
     renderShell();
     await user.click(screen.getByRole('button', { name: /^Occlusion/ }));
     expect(await screen.findByText(/slide a blind spot across the image/i)).toBeInTheDocument();
+  });
+
+  it('opens the model lab and disables unsupported attribution methods', async () => {
+    const user = userEvent.setup();
+    renderShell();
+    await user.click(screen.getByRole('button', { name: /^Model Lab/ }));
+    expect(await screen.findByText(/model comparison & attribution/i)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Explanation model'), 'pooled-mlp');
+    expect(screen.getByLabelText('Method')).toBeDisabled();
+    expect(screen.getByText(/pooled MLP supports classification only/i)).toBeInTheDocument();
   });
 
   it('reopens the onboarding tour from the header help button even after it was dismissed', async () => {

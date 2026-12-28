@@ -5,6 +5,7 @@ import {
   Eye,
   Flame,
   GitCompare,
+  Network,
   LayoutGrid,
   Layers as LayersIcon,
   ScanSearch,
@@ -39,6 +40,10 @@ const CompareView = lazy(() =>
 );
 const OcclusionView = lazy(() =>
   import('../visualizations/OcclusionView').then((m) => ({ default: m.OcclusionView })),
+);
+
+const ModelLabView = lazy(() =>
+  import('../visualizations/ModelLabView').then((m) => ({ default: m.ModelLabView })),
 );
 
 const TABS: {
@@ -90,6 +95,13 @@ const TABS: {
     status: 'live',
     icon: ScanSearch,
   },
+  {
+    id: 'model-lab',
+    label: 'Model Lab',
+    caption: 'Compare classifiers and inspect input attribution',
+    status: 'live',
+    icon: Network,
+  },
 ];
 
 export function WorkbenchShell() {
@@ -111,7 +123,8 @@ export function WorkbenchShell() {
           </div>
           <h1 className={styles.title}>See inside the model</h1>
           <p className={styles.subtitle}>
-            Inspect your images locally with ResNet-18. Choose a visualization to get started.
+            Inspect your images locally with two vision classifiers. Choose a visualization to get
+            started.
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -173,6 +186,7 @@ export function WorkbenchShell() {
             {active.id === 'adversarial' && <AdversarialView />}
             {active.id === 'compare' && <CompareView />}
             {active.id === 'occlusion' && <OcclusionView />}
+            {active.id === 'model-lab' && <ModelLabView />}
           </Suspense>
         </motion.div>
       </main>

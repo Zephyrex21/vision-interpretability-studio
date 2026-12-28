@@ -1,0 +1,13 @@
+{
+  "input": "constant 0.65 RGB",
+  "baseline": 0.5,
+  "target": 0,
+  "steps": 4,
+  "score_difference": 0.756140947341919,
+  "signed_attribution_sum": 0.7011045139257592,
+  "absolute_residual": 0.055036433416159714,
+  "finite": true,
+  "tensors_before": 46,
+  "tensors_after": 46,
+  "limitation": "Synthetic input, coarse quadrature, CPU smoke test only; not dataset-level completeness evidence."
+}

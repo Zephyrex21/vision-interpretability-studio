@@ -1,6 +1,6 @@
 # Vision Interpretability Studio 2.0 — Phase 0
 
-Status: **UI/UX foundation and Phase 1 implemented; Phase 2 validation benchmark available**
+Status: **UI/UX foundation and Phase 1 implemented; Phase 2 validation benchmark and Phase 3 Model Lab available**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -85,4 +85,10 @@ Implemented an offline WASM evaluation runner, exact image/model hashes and mani
 
 Limitations: validation is not held out from checkpoint selection; the difference from the notebook's reported 88.2% is not yet reconciled. Independent test/OOD data and broader parity/browser measurements remain open. No retraining or additional model weights were introduced.
 
-Next: Phase 3, model adapters and explanation extensibility, subject to artifact/provenance checks.
+## Phase 3 — model and explanation extensibility
+
+A lazy-loaded Model Lab compares original ResNet-18 and a newly trained compact Pooled MLP on the same ten labels and crop. The baseline uses 5,000 training images and 320 pooled RGB/edge features with a 32-unit ReLU hidden layer. On the same 500-image validation manifest, it reaches 49.6% accuracy and macro F1 0.4918 (not an independent test). The training optimizer reached its 100-iteration limit. See [model card](../ml/baseline/README.md).
+
+The capability registry guards unsupported methods. ResNet-18 supports live Integrated Gradients with a neutral gray baseline, signed logit completeness, cancellable trapezoidal integration and magnitude overlays. Existing six tabs remain unchanged. The new baseline is deliberately small and internally trained rather than a pretrained MobileNetV3; SmoothGrad and an independent second CNN are deferred. Full browser and dataset-level IG validation remain open.
+
+Next: Phase 4, robustness sweeps and runtime profiling.

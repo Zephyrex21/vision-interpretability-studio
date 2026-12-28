@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Flame,
   GitCompare,
+  Network,
   LayoutGrid,
   Layers as LayersIcon,
   ScanSearch,
@@ -50,6 +51,12 @@ const FEATURES = [
     description:
       "Slide a gray patch across the image and measure the confidence drop — no gradients, no weights, no access to the model's internals at all.",
   },
+  {
+    tab: 'model-lab',
+    icon: Network,
+    title: 'Model Lab',
+    description: 'Compare two classifiers on one image and inspect live Integrated Gradients.',
+  },
 ] as const;
 
 export function FeatureGrid() {
@@ -78,7 +85,7 @@ export function FeatureGrid() {
           className={styles.description}
           variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
         >
-          Explore the same trained network from different perspectives.
+          Explore trained vision models from different perspectives.
         </motion.p>
       </motion.div>
 

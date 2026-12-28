@@ -9,6 +9,7 @@ const HIGHLIGHTS = [
   { label: 'Adversarial', blurb: 'A barely-visible pixel nudge that flips a confident answer.' },
   { label: 'Compare', blurb: 'Live Grad-CAM next to a precomputed Grad-CAM++ result.' },
   { label: 'Occlusion', blurb: 'Slide a blind spot across the image — no gradients needed.' },
+  { label: 'Model Lab', blurb: 'Compare classifiers and inspect Integrated Gradients.' },
 ];
 
 interface OnboardingTourProps {

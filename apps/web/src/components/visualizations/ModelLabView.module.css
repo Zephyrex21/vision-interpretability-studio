@@ -1,0 +1,105 @@
+.lab {
+  display: grid;
+  gap: var(--space-4);
+}
+.lab h2,
+.lab h3,
+.lab p {
+  margin: 0;
+}
+.lab h2 {
+  font-size: var(--fs-xl);
+}
+.lab p {
+  color: var(--text-secondary);
+  line-height: 1.55;
+  font-size: var(--fs-sm);
+}
+.lab label {
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  min-width: 0;
+}
+.controls,
+.cards,
+.visuals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+.controls select,
+.lab button,
+.file {
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle, #8884);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  font: inherit;
+}
+.file input {
+  max-width: 100%;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+}
+.actions button {
+  cursor: pointer;
+}
+.actions .primary {
+  color: white;
+  background: #6554ef;
+  border-color: transparent;
+  font-weight: 600;
+  padding: 11px 20px;
+}
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.notice,
+.completeness {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.error {
+  color: var(--danger) !important;
+}
+.results:not([hidden]) {
+  display: grid;
+  gap: var(--space-4);
+}
+.cards article {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--border-subtle, #8884);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+}
+.visuals {
+  max-width: 680px;
+}
+.visuals figure {
+  margin: 0;
+  min-width: 0;
+}
+.visuals canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+.visuals figcaption {
+  padding-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}

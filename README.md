@@ -24,7 +24,7 @@
 
 ## Overview
 
-Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through six interactive inspection workflows. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
+Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through seven interactive inspection workflows. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
 
 Inference operates locally in the browser without an image-upload API or inference backend. The application combines an exported ONNX model with a gradient-capable TensorFlow.js implementation of the same network.
 
@@ -63,6 +63,18 @@ Both class-activation methods outperform random ordering under the specified gra
 | **Adversarial Lab** | Examine prediction sensitivity under FGSM perturbations |
 | **Method Comparison** | Compare live Grad-CAM and Grad-CAM++ for the same target |
 | **Occlusion Analysis** | Measure confidence changes when regions are masked |
+| **Model Lab** | Compare ResNet-18 and Pooled MLP on a common crop and target; inspect live Integrated Gradients |
+
+### Multi-model comparison
+
+| Model | Accuracy on identical 500-image validation sample | Macro F1 |
+| :--- | ---: | ---: |
+| ResNet-18 | 96.0% | 0.9600 |
+| Pooled MLP (compact baseline) | 49.6% | 0.4918 |
+
+The Pooled MLP uses 320 pooled RGB/edge features and a 32-unit hidden layer, trained on 5,000 Imagenette training images. Its 224 KB JSON artifact is loaded on demand. It is intentionally a lightweight diagnostic baseline, not a competing high-accuracy CNN. See the [model card](ml/baseline/README.md).
+
+Model Lab also implements **Integrated Gradients** for ResNet-18: target-logit attribution against a gray baseline, trapezoidal integration, cancellation, magnitude heatmaps and signed completeness residual.
 
 ## Engineering architecture
 
@@ -119,7 +131,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-The repository includes 60 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+The repository includes 67 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
 
 ## Repository guide
 
@@ -133,6 +145,7 @@ ml/
   notebooks/           Original training and export workflow
   src/                 Python reference algorithms
   evaluation/          Reproducible evaluation, tests and results
+  baseline/            Lightweight MLP training and model card
 docs/                  Architecture and development roadmap
 .github/workflows/     Continuous integration
 ```
@@ -143,7 +156,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations and validation benchmarking are implemented. Upcoming work includes model adapters, new explanation methods, robustness sweeps, runtime profiling and report export. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Upcoming work includes robustness sweeps, runtime profiling and report export. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 

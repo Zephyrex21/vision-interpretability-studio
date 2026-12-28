@@ -21,10 +21,18 @@ describe('OnboardingTour', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('lists all six tabs with a short description each', async () => {
+  it('lists all seven tabs with a short description each', async () => {
     renderTour(true);
     await screen.findByRole('dialog');
-    for (const label of ['Grad-CAM', 'Layers', 'Features', 'Adversarial', 'Compare', 'Occlusion']) {
+    for (const label of [
+      'Grad-CAM',
+      'Layers',
+      'Features',
+      'Adversarial',
+      'Compare',
+      'Occlusion',
+      'Model Lab',
+    ]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
