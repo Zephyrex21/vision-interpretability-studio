@@ -36,6 +36,12 @@
 
 Seven integrated workflows: scientific intervals and selective classification; automated fixed-target audits; unfamiliar-input stress probes; 512-dimensional feature exploration; compatible local ONNX model import; device runtime profiling, including optional WebGPU and a WASM worker; and opt-in experiment history with JSON export. All inference runs locally. The 500-image validation snapshot gives 96.0% accuracy (stratified bootstrap 95% interval: 94.4–97.6%); this is not independently held-out test evidence. A threshold of 0.70 selected on 250 calibration records yields 97.08% accuracy among 240 accepted of 250 separate validation records (96% coverage). The three synthetic probes do not establish natural OOD detection performance. No new trained model, quantized artifact, or GPU speedup is claimed.
 
+## Research evidence extension
+
+[Research evaluation report](docs/RESEARCH_EVIDENCE.md) · [Raw external OOD predictions](ml/scientific/ood-digits.json)
+
+A real 300-example UCI handwritten digit far-OOD benchmark measures entropy AUROC **0.9588** (95% interval 0.9450–0.9708); the existing confidence rule still accepts **86/300** unknown inputs. Four paired CAM-vs-random comparisons on 30 archived validation examples have positive mean AUC benefits and Holm-adjusted sign-test p-values below 0.05. Calibration-only temperature fitting reduces held-subset ECE from 2.38% to 1.20%, without changing live inference. These are bounded, reproducible findings, not independent in-domain accuracy or natural-image OOD performance.
+
 ## Overview
 
 Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through eight interactive inspection workflows, a research dashboard and a new Intelligence Lab. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.

@@ -26,3 +26,7 @@ An external prediction report must follow the frozen evaluation schema, match th
 ## Verification
 
 Run web lint, typecheck, unit tests, the production build and browser E2E through the repository CI. The fixture ONNX model uses ReduceMean to exercise the import contract without pretending to be a trained classifier. Independent test/real OOD data, cross-device runtime evaluation and quantization are separate evidence gates, not claimed complete.
+
+## Research evidence extension
+
+The Validation and Unfamiliar inputs sections now display real external handwritten-digit far-OOD results, paired attribution statistics and calibration-only temperature fitting. See the [research evidence report](RESEARCH_EVIDENCE.md) for configuration, numerical results, raw provenance and boundaries. Digit inputs are real but not natural-image near-OOD; independent in-domain testing is still outstanding.

@@ -13,6 +13,7 @@ test('advanced workspace runs real audit, probes, embeddings, runtime and local 
   await expect(page.getByRole('heading', { name: 'Intelligence Lab' })).toBeVisible();
   await page.getByRole('button', { name: 'Validation', exact: true }).click();
   await expect(page.getByText('96.0%', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('research-attribution')).toContainText('Grad-CAM');
   await page.getByRole('button', { name: 'Audit', exact: true }).click();
   await page.getByRole('button', { name: 'Analyze model decision' }).click();
   await expect(page.getByTestId('intelligence-audit-result')).toContainText('ResNet-18', {
@@ -20,6 +21,8 @@ test('advanced workspace runs real audit, probes, embeddings, runtime and local 
   });
   await page.getByRole('button', { name: 'Save audit locally' }).click();
   await page.getByRole('button', { name: 'Unfamiliar inputs' }).click();
+  await expect(page.getByTestId('research-ood')).toContainText('0.959');
+  await expect(page.getByTestId('research-ood')).toContainText('86/300');
   await page.getByRole('button', { name: 'Run synthetic unfamiliar-input probes' }).click();
   await expect(page.getByTestId('intelligence-probes')).toContainText('Seeded RGB noise', {
     timeout: 30_000,

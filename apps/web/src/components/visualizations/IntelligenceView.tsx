@@ -3,6 +3,7 @@ import { useWorkbench } from '../../state/useWorkbench';
 import { useLatestRequest } from '../../state/useLatestRequest';
 import { percent } from '../../lib/explanation/evidence';
 import scientific from '../../data/scientificValidation.json';
+import evidence from '../../data/researchEvidence.json';
 import { SAMPLE_IMAGES, sampleImageUrl } from '../../data/sampleImages';
 import { loadArchive, saveArchive } from '../../lib/intelligence/archive';
 import type { AuditEntry } from '../../lib/intelligence/archive';
@@ -377,6 +378,71 @@ export function IntelligenceView() {
             Interval estimates describe sampling variation under this validation protocol, not
             generalization to unknown datasets.
           </p>
+          <h3>Paired attribution evidence</h3>
+          <p>
+            30 previously recorded validation images; paired mean AUC benefit over the same seeded
+            random ordering, with 2,000 class-stratified bootstrap resamples and Holm-adjusted
+            two-sided sign tests. Positive differences favor the explanation method.
+          </p>
+          <div className={styles.tableWrap} data-testid="research-attribution">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method / metric</th>
+                  <th>Benefit</th>
+                  <th>95% interval</th>
+                  <th>Wins / 30</th>
+                  <th>Adjusted p</th>
+                </tr>
+              </thead>
+              <tbody>
+                {evidence.attribution.map((r) => (
+                  <tr key={r.method + r.metric}>
+                    <td>
+                      {r.method === 'gradcam' ? 'Grad-CAM' : 'Grad-CAM++'} ·{' '}
+                      {r.metric === 'insertion_auc' ? 'Insertion' : 'Deletion'}
+                    </td>
+                    <td>{r.meanDifference.toFixed(3)}</td>
+                    <td>{r.interval.map((x) => x.toFixed(3)).join(' – ')}</td>
+                    <td>
+                      {r.wins}/{r.n}
+                    </td>
+                    <td>{r.holmP.toFixed(4)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Retrospective analysis; a single random ranking per image, not proof of causal validity.
+          </p>
+          <h3>Confidence calibration experiment</h3>
+          <p>
+            Temperature {evidence.calibration.temperature.toFixed(2)} selected on{' '}
+            {evidence.calibration.calibrationCount} records; measured on the other{' '}
+            {evidence.calibration.holdoutCount} validation records. Live predictions remain
+            unchanged.
+          </p>
+          <Metrics
+            items={[
+              [
+                'NLL before → after',
+                evidence.calibration.before.nll.toFixed(3) +
+                  ' → ' +
+                  evidence.calibration.after.nll.toFixed(3),
+              ],
+              [
+                'ECE before → after',
+                percent(evidence.calibration.before.ece) +
+                  ' → ' +
+                  percent(evidence.calibration.after.ece),
+              ],
+              ['Held-subset accuracy', percent(evidence.calibration.after.accuracy)],
+            ]}
+          />
+          <button onClick={() => download(evidence, 'vision-research-evidence.json')}>
+            Export research evidence
+          </button>
           <button onClick={() => download(scientific, 'vision-scientific-validation.json')}>
             Export validation evidence
           </button>
@@ -384,6 +450,50 @@ export function IntelligenceView() {
       )}
       {section === 'Unfamiliar inputs' && (
         <div className={styles.panel}>
+          <h3>External dataset · real far-OOD evaluation</h3>
+          <p className={styles.notice}>
+            300 balanced handwritten-digit examples from the independent UCI source, compared
+            against 500 existing Imagenette validation examples. These are real optical digit
+            samples, not natural-image near-OOD evidence.
+          </p>
+          <div data-testid="research-ood">
+            <Metrics
+              items={[
+                ['Entropy AUROC', evidence.ood.metrics.entropy.auroc.toFixed(3)],
+                [
+                  '95% bootstrap interval',
+                  evidence.ood.metrics.entropy.interval.map((x) => x.toFixed(3)).join(' – '),
+                ],
+                ['Low-confidence AUROC', evidence.ood.metrics.msp.auroc.toFixed(3)],
+                [
+                  'OOD incorrectly accepted by rule',
+                  evidence.ood.ood.accepted +
+                    '/' +
+                    evidence.ood.ood.count +
+                    ' (' +
+                    percent(evidence.ood.ood.rate) +
+                    ')',
+                ],
+                [
+                  'Validation inputs accepted',
+                  evidence.ood.id.accepted + '/' + evidence.ood.id.count,
+                ],
+              ]}
+            />
+          </div>
+          <p>
+            AUROC treats OOD as positive; higher is better. A high AUROC does not mean the fixed
+            confidence threshold safely rejects every unknown input. No digit-classification
+            accuracy is claimed.
+          </p>
+          <p>
+            <a href="https://doi.org/10.24432/C50P49" target="_blank" rel="noreferrer">
+              Dataset: Alpaydin &amp; Kaynak (1998), CC BY 4.0
+            </a>
+          </p>
+          <button onClick={() => download(evidence, 'vision-research-evidence.json')}>
+            Export research evidence
+          </button>
           <h3>Selective prediction & unfamiliar inputs</h3>
           <p>
             Confidence is not OOD probability. A threshold targeting 98% empirical accepted accuracy

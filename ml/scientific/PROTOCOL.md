@@ -1,0 +1,7 @@
+# Research credibility extension — analysis protocol
+
+The frozen ResNet-18 artifact is not changed or retrained. For the external far-OOD experiment, use 30 records per digit from the scikit-learn bundled UCI Optical Recognition of Handwritten Digits test subset (1,797 records), selected with Python random seed 20261229. Resize grayscale inputs after RGB replication using the existing 182/160 crop geometry. Calculate maximum softmax probability, normalized entropy, and OOD-positive AUROC against the frozen 500 Imagenette validation predictions. Report 95% two-sample bootstrap intervals, and acceptance/rejection under the already frozen 0.70 confidence threshold. OOD metrics compare these exact populations; they do not establish natural-image OOD generalization. Never use the digit labels as Imagenette ground truth.
+
+Reanalyze the existing 30 attribution examples with paired, class-stratified bootstrap intervals and two-sided paired sign tests (Holm adjustment across four comparisons); positive differences favor the saliency method over the recorded seeded random ranking. Report effect sizes, not just p-values. This is a retrospective, exploratory analysis of preexisting validation records, not a prospective confirmatory study.
+
+Evaluate temperature scaling solely on the pre-existing deterministic 250/250 validation subdivision; fit a scalar temperature on calibration NLL, report held-subset NLL, Brier, ECE and accuracy before/after. No independent in-domain performance claim.

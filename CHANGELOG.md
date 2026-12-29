@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — research evidence
+
+- Actual external far-OOD inference on 300 UCI handwritten digits, OOD-positive AUROC, uncertainty intervals, and fixed-threshold failure analysis.
+- Paired attribution effect sizes, class-stratified bootstrap intervals, Holm-adjusted sign tests, and held-subset temperature calibration.
+- Raw prediction provenance, deterministic CI snapshot, research report and dashboard evidence export. No model retraining.
+
 ## Unreleased — Intelligence Lab
 
 - Seven integrated scientific and engineering workflows across phases 12–18: confidence intervals, selective prediction, automated audit, synthetic unfamiliar-input probes, feature PCA, compatible local ONNX import, runtime profiling and local experiment archive.

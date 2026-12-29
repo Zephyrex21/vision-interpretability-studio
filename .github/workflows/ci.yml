@@ -90,7 +90,9 @@ jobs:
         run: pip install numpy pytest Pillow
 
       - name: Verify scientific snapshot
-        run: python scientific/validate.py --check
+        run: |
+          python scientific/validate.py --check
+          python scientific/research_evidence.py --check
 
       - name: Run interpretability math tests
-        run: python -m pytest src/test_math.py evaluation/test_evaluate.py robustness/test_robustness.py reliability/test_reliability.py research/test_dashboard.py scientific/test_validate.py -v
+        run: python -m pytest src/test_math.py evaluation/test_evaluate.py robustness/test_robustness.py reliability/test_reliability.py research/test_dashboard.py scientific/test_validate.py scientific/test_research_evidence.py -v

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "bootstrapReplicates": 2000,
+  "sources": {
+    "imagenette": "66234f0016fb14cb2d513304f7e27bb6006d4d3b2cd5747e22e269f118e3cd5c",
+    "digits": "d14c60ce42ec2c63ba2d4d5677ba3bae37692fb58d615df682a260effc269f4a",
+    "model": "adfef63498edaaa6b263aabcf647b5139dac1d0be25aaeaa38f9580f6ec09963",
+    "science": "351bd4045d68c6725f7b45562c80bb2a31e797e05fe90ba5ceec79f7023ffd8b"
+  },
+  "dataset": {
+    "name": "UCI Optical Recognition of Handwritten Digits \u2014 scikit-learn bundled 1797-record test subset",
+    "citation": "Alpaydin & Kaynak (1998), https://doi.org/10.24432/C50P49, CC BY 4.0",
+    "sha256": "68aea062d35a127749050fa0e52dca09d6569ac08092c925610e0954e172dde2",
+    "environment": {
+      "sklearn": "1.8.0",
+      "numpy": "2.3.5",
+      "pillow": "13.0.0",
+      "node": "v24.24.0",
+      "ort": "1.27.0"
+    }
+  },
+  "ood": {
+    "id": {
+      "count": 500,
+      "accepted": 472,
+      "rate": 0.944,
+      "interval": [0.920255206, 0.960974379]
+    },
+    "ood": {
+      "count": 300,
+      "accepted": 86,
+      "rate": 0.286666667,
+      "interval": [0.238446039, 0.340281629]
+    },
+    "threshold": 0.7,
+    "metrics": {
+      "msp": {
+        "auroc": 0.953986667,
+        "interval": [0.938873333, 0.967513333]
+      },
+      "entropy": {
+        "auroc": 0.95882,
+        "interval": [0.945013333, 0.970753333]
+      }
+    },
+    "oodClassCounts": {
+      "1": 36,
+      "4": 101,
+      "5": 2,
+      "8": 161
+    }
+  },
+  "attribution": [
+    {
+      "method": "gradcam",
+      "metric": "insertion_auc",
+      "n": 30,
+      "meanDifference": 0.16264451,
+      "interval": [0.105225699, 0.218444498],
+      "wins": 23,
+      "losses": 7,
+      "ties": 0,
+      "p": 0.005222879,
+      "holmP": 0.015668638
+    },
+    {
+      "method": "gradcam",
+      "metric": "deletion_auc",
+      "n": 30,
+      "meanDifference": 0.158225559,
+      "interval": [0.108783944, 0.212623327],
+      "wins": 25,
+      "losses": 5,
+      "ties": 0,
+      "p": 0.000324914,
+      "holmP": 0.001299657
+    },
+    {
+      "method": "gradcam_plus_plus",
+      "metric": "insertion_auc",
+      "n": 30,
+      "meanDifference": 0.158791769,
+      "interval": [0.102269164, 0.215519039],
+      "wins": 23,
+      "losses": 7,
+      "ties": 0,
+      "p": 0.005222879,
+      "holmP": 0.015668638
+    },
+    {
+      "method": "gradcam_plus_plus",
+      "metric": "deletion_auc",
+      "n": 30,
+      "meanDifference": 0.141225333,
+      "interval": [0.078680911, 0.207874328],
+      "wins": 23,
+      "losses": 7,
+      "ties": 0,
+      "p": 0.005222879,
+      "holmP": 0.015668638
+    }
+  ],
+  "calibration": {
+    "temperature": 1.1,
+    "calibrationCount": 250,
+    "holdoutCount": 250,
+    "grid": [0.5, 5, 0.05],
+    "before": {
+      "nll": 0.153034232,
+      "brier": 0.07161153,
+      "ece": 0.023754964,
+      "accuracy": 0.956
+    },
+    "after": {
+      "nll": 0.150930491,
+      "brier": 0.07157256,
+      "ece": 0.011985156,
+      "accuracy": 0.956
+    }
+  },
+  "limitations": [
+    "Frozen Imagenette validation records were used for checkpoint selection. No independent in-domain test.",
+    "OOD comparison uses real but low-resolution handwritten digits, not near-OOD natural images.",
+    "Bootstrap intervals are pointwise, not simultaneous; image-level resampling does not account for shared writers.",
+    "Attribution analysis is retrospective and uses a single seeded random baseline per image.",
+    "Temperature scaling is exploratory and is not enabled in live inference."
+  ]
+}

@@ -109,7 +109,8 @@ export async function profileRuntime(
         signal.addEventListener('abort', abort, { once: true });
         worker.onmessage = (event) => {
           clean();
-          event.data.error ? reject(new Error(event.data.error)) : resolve(event.data);
+          if (event.data.error) reject(new Error(event.data.error));
+          else resolve(event.data);
         };
         worker.onerror = (event) => {
           clean();

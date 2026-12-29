@@ -165,3 +165,7 @@ The Phase 11 candidate passed [all three CI jobs](https://github.com/Zephyrex21/
 | 18 Experiment management | Opt-in local audit archive, comparisons, removal and JSON export | No cloud persistence or multi-user collaboration |
 
 See [Intelligence Lab protocol](INTELLIGENCE_LAB.md) for precise scope and reproduction instructions.
+
+## Research evidence extension
+
+Actual inference on 300 external UCI handwritten-digit inputs; two-sample OOD AUROC and threshold rejection, paired attribution bootstrap/sign tests with multiplicity correction, and calibration-only temperature fitting. Raw predictions, data/model hashes, deterministic CI gate, documentation and interactive summaries are shipped. Independent in-domain and natural-image near-OOD benchmarks remain outstanding. See [research evidence](RESEARCH_EVIDENCE.md).
