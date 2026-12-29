@@ -4,12 +4,16 @@ Candidate: 1.0.0-rc.1
 
 ## Reproducible gates
 
-- [ ] Run formatting, lint, type checks, 87+ unit tests, full browser suite and Python regressions on the candidate commit.
-- [ ] Check `node scripts/bundle-report.mjs --check` after a production build.
-- [ ] Confirm production alias is READY and points to the candidate commit.
+- [x] Formatting, lint, type checks, 87 web unit tests, 16 browser tests (one intentional desktop skip) and 18 Python regressions passed on the candidate commit.
+- [x] Static route bundle budgets passed after a production build.
+- [x] Vercel production alias confirmed READY with exact candidate commit.
 - [ ] Run the manual **Production smoke** GitHub workflow after deployment (or `npm run test:production` from apps/web).
 - [ ] Review homepage, Grad-CAM and Research on desktop and a physical mobile device; check dark/light, keyboard operation and reduced motion.
 - [ ] Obtain independent test and user evidence before stronger research claims; no requirement to retrain for a UI release.
+
+## Candidate verification, 29 Dec 2026 (IST)
+
+Candidate commit `9492d4d3abeafcc85e9cfb4ea0aaed9120e8d99b` passed [all three CI jobs](https://github.com/Zephyrex21/vision-interpretability-studio/actions/runs/52337273017): 87 web unit tests, 18 Python tests, 16 browser tests, one intentional desktop skip of a touch-only assertion, no failures. Static compressed JS/CSS budgets passed (Home 133.3 KiB; Research 148.3 KiB). Vercel reported production READY at the exact candidate commit. The manual deployed-site smoke workflow remains unrun on this candidate; prior interactive checks are documented below.
 
 ## Baseline verification, 28 Dec 2026
 

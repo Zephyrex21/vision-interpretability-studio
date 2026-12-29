@@ -144,10 +144,10 @@ Grouped navigation (explanations, prediction tests, comparison/research), a resp
 
 Measured on two production builds with the same dependency lockfile, static JS/CSS gzip-9 sizes dropped from 206.4 to 133.3 KiB on Home and 219.3 to 148.3 KiB on Research; Grad-CAM changed from 216.6 to 217.7 KiB. Removing manual ONNX chunk grouping prevents shared utilities from pulling the inference engine into these reading routes. A manifest-based report and CI budgets (150 KiB Home, 165 KiB Research) guard against regression. This is not a Lighthouse score, browser latency measurement, or physical-device check.
 
-Phase 9 CI revealed two E2E locator failures (ambiguous Research buttons and an implicit model-select label). Both have been corrected; Phase 10 adds mobile navigation/history coverage and guided example/focus unit tests. Browser validation is pending the new CI run.
+Phase 9 CI revealed two E2E locator failures (ambiguous Research buttons and an implicit model-select label). Both have been corrected; Phase 10 adds mobile navigation/history coverage and guided example/focus unit tests. Phase 10 CI subsequently passed all three jobs, including browser E2E.
 
 ## Phase 11 — release candidate
 
 Unified model cards, a measured engineering case study, a guided demonstration, source-level candidate version 1.0.0-rc.1, changelog, release checklist and manual production smoke workflow. The smoke journey verifies the Research dashboard without classifier downloads, the live Grad-CAM result, sample changes and model session reuse. Phase 10's CI and production deployment passed; the live production check verified Research model switching and a genuine chain-saw inference.
 
-Candidate verification and outstanding physical-device, independent-user and independent-test work are tracked in the [release checklist](RELEASE_CHECKLIST.md). No GitHub tag, independent accuracy claim, recorded demo video or stable release is implied.
+The Phase 11 candidate passed [all three CI jobs](https://github.com/Zephyrex21/vision-interpretability-studio/actions/runs/52337273017) (87 web, 18 Python, 16 browser tests; one intentional desktop skip), and Vercel production served the exact candidate commit as READY. Remaining deployed-site smoke, physical-device, independent-user and independent-test work is tracked in the [release checklist](RELEASE_CHECKLIST.md). No GitHub tag, independent accuracy claim, recorded demo video or stable release is implied.

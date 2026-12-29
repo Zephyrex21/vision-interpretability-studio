@@ -28,11 +28,26 @@
 
 **1.0.0-rc.1** · [Changelog](CHANGELOG.md) · [Release checklist](docs/RELEASE_CHECKLIST.md). The source-level candidate is not a stable release or a published GitHub tag.
 
+**Verified release candidate:** [Phase 11 commit](https://github.com/Zephyrex21/vision-interpretability-studio/commit/9492d4d3abeafcc85e9cfb4ea0aaed9120e8d99b) passed [all three CI jobs](https://github.com/Zephyrex21/vision-interpretability-studio/actions/runs/52337273017); the production alias served this exact commit as READY on 29 December 2026 (IST). **87 web unit tests, 18 Python regression tests, 16 browser tests passed; one desktop-only skip of a touch-specific assertion.** The separate production smoke workflow has not yet been run on this candidate.
+
 ## Overview
 
 Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through eight interactive inspection workflows and a research dashboard. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
 
 Inference operates locally in the browser without an image-upload API or inference backend. The application combines an exported ONNX model with a gradient-capable TensorFlow.js implementation of the same network.
+
+| Workbench | Models | Benchmark | Homepage assets |
+| :---: | :---: | :---: | :---: |
+| 9 workflows | 3 trained classifiers | 500 validation images | 35.4% smaller static JS/CSS |
+
+### Explore in your browser
+
+- [Explain a prediction](https://vision-interpretability-studio.vercel.app/app?tab=gradcam) — then test whether highlighted regions affect the selected score.
+- [Test an intervention](https://vision-interpretability-studio.vercel.app/app?tab=what-if) — mask a region or change image quality and compare predictions.
+- [Compare models](https://vision-interpretability-studio.vercel.app/app?tab=model-lab) — compare the three classifiers on a common input.
+- [Read the research evidence](https://vision-interpretability-studio.vercel.app/app?tab=research) — explore the recorded results without downloading model weights.
+
+For a structured walkthrough, follow the [two-to-three-minute demo guide](docs/DEMO_GUIDE.md).
 
 ## Research evidence
 
@@ -182,7 +197,15 @@ npm run test:e2e
 npm run test:production
 ```
 
-The repository includes 87 web unit tests, browser E2E tests, and Python math/evaluation regression tests. CI checks formatting, linting, typing, build and tests; the full dataset benchmark is intentionally opt-in.
+| Verified Phase 11 CI gate | Result |
+| :--- | :--- |
+| Formatting, lint, TypeScript, production build | Passed |
+| Web unit tests | 87 passed |
+| Python math and evaluation tests | 18 passed |
+| Playwright browser tests | 16 passed, 1 intentionally skipped (non-touch desktop) |
+| Static route budgets | Passed (Home 133.3 KiB; Research 148.3 KiB gzip) |
+
+[View the complete CI run](https://github.com/Zephyrex21/vision-interpretability-studio/actions/runs/52337273017). The full dataset benchmark is intentionally opt-in. The dedicated deployed-site smoke workflow remains a separate release gate.
 
 ## Workspace experience and performance
 
@@ -222,7 +245,7 @@ The original model is a ResNet-18 trained from scratch on the ten-class Imagenet
 
 ## Roadmap
 
-Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; the research dashboard is implemented; the responsive workspace and guided examples are implemented; release candidate documentation and a repeatable production smoke workflow are implemented; independent evaluation, physical-device checks and release-gate verification remain. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
+Correctness foundations, validation benchmarking, model adapters and Integrated Gradients are implemented. Robustness sweeps, local runtime profiling and the intelligent decision guide and unified experiment workspace are implemented; three-model intelligence is implemented; counterfactual and reliability analysis is implemented; the research dashboard is implemented; the responsive workspace and guided examples are implemented; release candidate documentation and a repeatable production smoke workflow are implemented; the candidate CI and deployment verification passed. Dedicated production smoke, independent evaluation and physical-device checks remain. See the [development roadmap](docs/ROADMAP_V2.md) for acceptance gates and remaining verification.
 
 ---
 
