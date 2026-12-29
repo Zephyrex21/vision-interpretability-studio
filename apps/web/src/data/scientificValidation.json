@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "sourceSha256": "66234f0016fb14cb2d513304f7e27bb6006d4d3b2cd5747e22e269f118e3cd5c",
+  "modelSha256": "adfef63498edaaa6b263aabcf647b5139dac1d0be25aaeaa38f9580f6ec09963",
+  "count": 500,
+  "correct": 480,
+  "accuracy": 0.96,
+  "bootstrap95": [0.944, 0.976],
+  "bootstrapReplicates": 2000,
+  "seed": 42,
+  "referenceByteOverlap": 500,
+  "independentTestVerified": false,
+  "labels": [
+    "tench",
+    "English springer",
+    "cassette player",
+    "chain saw",
+    "church",
+    "French horn",
+    "garbage truck",
+    "gas pump",
+    "golf ball",
+    "parachute"
+  ],
+  "perClass": [
+    {
+      "label": "tench",
+      "total": 50,
+      "correct": 48,
+      "interval": [0.8653990931249297, 0.9889611156723802]
+    },
+    {
+      "label": "English springer",
+      "total": 50,
+      "correct": 50,
+      "interval": [0.9286524008666414, 1]
+    },
+    {
+      "label": "cassette player",
+      "total": 50,
+      "correct": 49,
+      "interval": [0.8950455641036219, 0.9964607407283539]
+    },
+    {
+      "label": "chain saw",
+      "total": 50,
+      "correct": 46,
+      "interval": [0.8116175308165717, 0.968450485911407]
+    },
+    {
+      "label": "church",
+      "total": 50,
+      "correct": 46,
+      "interval": [0.8116175308165717, 0.968450485911407]
+    },
+    {
+      "label": "French horn",
+      "total": 50,
+      "correct": 49,
+      "interval": [0.8950455641036219, 0.9964607407283539]
+    },
+    {
+      "label": "garbage truck",
+      "total": 50,
+      "correct": 49,
+      "interval": [0.8950455641036219, 0.9964607407283539]
+    },
+    {
+      "label": "gas pump",
+      "total": 50,
+      "correct": 48,
+      "interval": [0.8653990931249297, 0.9889611156723802]
+    },
+    {
+      "label": "golf ball",
+      "total": 50,
+      "correct": 47,
+      "interval": [0.8378290831116182, 0.979385029651026]
+    },
+    {
+      "label": "parachute",
+      "total": 50,
+      "correct": 48,
+      "interval": [0.8653990931249297, 0.9889611156723802]
+    }
+  ],
+  "calibrationCount": 250,
+  "holdoutCount": 250,
+  "selectionTargetAccuracy": 0.98,
+  "minAcceptedCalibration": 20,
+  "calibration": [
+    {
+      "threshold": 0,
+      "total": 250,
+      "accepted": 250,
+      "correct": 241,
+      "coverage": 1.0,
+      "accuracy": 0.964,
+      "interval": [0.9330095775982306, 0.9809467204699966]
+    },
+    {
+      "threshold": 0.5,
+      "total": 250,
+      "accepted": 244,
+      "correct": 239,
+      "coverage": 0.976,
+      "accuracy": 0.9795081967213115,
+      "interval": [0.9529358324479501, 0.9912161311236168]
+    },
+    {
+      "threshold": 0.7,
+      "total": 250,
+      "accepted": 232,
+      "correct": 229,
+      "coverage": 0.928,
+      "accuracy": 0.9870689655172413,
+      "interval": [0.9626781568708911, 0.9955927134421338]
+    },
+    {
+      "threshold": 0.8,
+      "total": 250,
+      "accepted": 231,
+      "correct": 228,
+      "coverage": 0.924,
+      "accuracy": 0.987012987012987,
+      "interval": [0.9625195871840329, 0.9955735924865623]
+    },
+    {
+      "threshold": 0.9,
+      "total": 250,
+      "accepted": 221,
+      "correct": 218,
+      "coverage": 0.884,
+      "accuracy": 0.9864253393665159,
+      "interval": [0.9608564971470374, 0.995372843863677]
+    },
+    {
+      "threshold": 0.95,
+      "total": 250,
+      "accepted": 214,
+      "correct": 213,
+      "coverage": 0.856,
+      "accuracy": 0.9953271028037384,
+      "interval": [0.9740101738146195, 0.9991746420954585]
+    },
+    {
+      "threshold": 0.99,
+      "total": 250,
+      "accepted": 184,
+      "correct": 184,
+      "coverage": 0.736,
+      "accuracy": 1.0,
+      "interval": [0.9795494623774134, 0.9999999999999999]
+    }
+  ],
+  "holdout": [
+    {
+      "threshold": 0,
+      "total": 250,
+      "accepted": 250,
+      "correct": 239,
+      "coverage": 1.0,
+      "accuracy": 0.956,
+      "interval": [0.9229422290276481, 0.9752562018325064]
+    },
+    {
+      "threshold": 0.5,
+      "total": 250,
+      "accepted": 244,
+      "correct": 235,
+      "coverage": 0.976,
+      "accuracy": 0.9631147540983607,
+      "interval": [0.9313979552211248, 0.9804753087411578]
+    },
+    {
+      "threshold": 0.7,
+      "total": 250,
+      "accepted": 240,
+      "correct": 233,
+      "coverage": 0.96,
+      "accuracy": 0.9708333333333333,
+      "interval": [0.9410304560608658, 0.9858012693274998]
+    },
+    {
+      "threshold": 0.8,
+      "total": 250,
+      "accepted": 233,
+      "correct": 228,
+      "coverage": 0.932,
+      "accuracy": 0.9785407725321889,
+      "interval": [0.9507582285148872, 0.9907998969517648]
+    },
+    {
+      "threshold": 0.9,
+      "total": 250,
+      "accepted": 218,
+      "correct": 214,
+      "coverage": 0.872,
+      "accuracy": 0.981651376146789,
+      "interval": [0.9537799542832557, 0.9928420212318569]
+    },
+    {
+      "threshold": 0.95,
+      "total": 250,
+      "accepted": 210,
+      "correct": 208,
+      "coverage": 0.84,
+      "accuracy": 0.9904761904761905,
+      "interval": [0.965946171975922, 0.9973843306125906]
+    },
+    {
+      "threshold": 0.99,
+      "total": 250,
+      "accepted": 189,
+      "correct": 189,
+      "coverage": 0.756,
+      "accuracy": 1.0,
+      "interval": [0.9800797046227183, 1]
+    }
+  ],
+  "policy": {
+    "threshold": 0.7,
+    "total": 250,
+    "accepted": 240,
+    "correct": 233,
+    "coverage": 0.96,
+    "accuracy": 0.9708333333333333,
+    "interval": [0.9410304560608658, 0.9858012693274998]
+  },
+  "limitations": [
+    "Checkpoint-selection validation is not independent test evidence.",
+    "Byte-hash overlap with the frozen reference does not rule out training or perceptual duplicates.",
+    "Intervals quantify sampled variation, not dataset shift. The selective threshold is a confidence heuristic, not an OOD detector."
+  ]
+}

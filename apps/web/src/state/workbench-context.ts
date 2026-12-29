@@ -9,7 +9,8 @@ export type VisualizationTab =
   | 'occlusion'
   | 'model-lab'
   | 'what-if'
-  | 'research';
+  | 'research'
+  | 'intelligence';
 
 const VALID_TABS: VisualizationTab[] = [
   'gradcam',
@@ -21,6 +22,7 @@ const VALID_TABS: VisualizationTab[] = [
   'model-lab',
   'what-if',
   'research',
+  'intelligence',
 ];
 
 export function normalizeTab(tab?: string | null): VisualizationTab {

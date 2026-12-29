@@ -25,7 +25,7 @@ describe('WorkbenchShell', () => {
     expect(screen.getByText(/see inside the model/i)).toBeInTheDocument();
   });
 
-  it('renders all nine visualization tabs', () => {
+  it('renders all ten visualization tabs', () => {
     renderShell();
     for (const label of [
       'Grad-CAM',
@@ -37,12 +37,13 @@ describe('WorkbenchShell', () => {
       'Model Lab',
       'What if?',
       'Research',
+      'Intelligence Lab',
     ]) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
   });
 
-  it('does not show any "soon" badges — all nine tabs are live', () => {
+  it('does not show any "soon" badges — all ten tabs are live', () => {
     renderShell();
     expect(screen.queryByText(/soon/i)).not.toBeInTheDocument();
   });

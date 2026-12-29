@@ -448,3 +448,36 @@ export const __internal = {
   resolveTarget,
   runModel,
 };
+
+/** Actual global-average pooled last-convolution activations, not probabilities. */
+export async function extractEmbedding(
+  source: HTMLImageElement | HTMLCanvasElement,
+  signal?: AbortSignal,
+) {
+  signal?.throwIfAborted();
+  const session = await getSession();
+  signal?.throwIfAborted();
+  const result = await runModel(
+    session,
+    modelCanvasToTensor(drawModelInputCanvas(source)),
+    [LOGITS_OUTPUT, ACTIVATION_OUTPUT],
+    (outputs) => {
+      const t = outputs[ACTIVATION_OUTPUT];
+      const [, channels, height, width] = t.dims;
+      const data = t.data as Float32Array;
+      const spatial = height * width;
+      const vector = Array.from({ length: channels }, (_, c) => {
+        let sum = 0;
+        for (let i = 0; i < spatial; i++) sum += data[c * spatial + i];
+        return sum / spatial;
+      });
+      return {
+        vector,
+        classification: classifyFromLogits(outputs[LOGITS_OUTPUT].data as Float32Array),
+      };
+    },
+  );
+  signal?.throwIfAborted();
+  if (!result.vector.every(Number.isFinite)) throw new Error('Invalid embedding');
+  return result;
+}

@@ -30,15 +30,21 @@
 
 **Verified release candidate:** [Phase 11 commit](https://github.com/Zephyrex21/vision-interpretability-studio/commit/9492d4d3abeafcc85e9cfb4ea0aaed9120e8d99b) passed [all three CI jobs](https://github.com/Zephyrex21/vision-interpretability-studio/actions/runs/52337273017); the production alias served this exact commit as READY on 29 December 2026 (IST). **87 web unit tests, 18 Python regression tests, 16 browser tests passed; one desktop-only skip of a touch-specific assertion.** The separate production smoke workflow has not yet been run on this candidate.
 
+## Intelligence Lab — phases 12–18
+
+[Open Intelligence Lab](https://vision-interpretability-studio.vercel.app/app?tab=intelligence) · [Methods and limitations](docs/INTELLIGENCE_LAB.md)
+
+Seven integrated workflows: scientific intervals and selective classification; automated fixed-target audits; unfamiliar-input stress probes; 512-dimensional feature exploration; compatible local ONNX model import; device runtime profiling, including optional WebGPU and a WASM worker; and opt-in experiment history with JSON export. All inference runs locally. The 500-image validation snapshot gives 96.0% accuracy (stratified bootstrap 95% interval: 94.4–97.6%); this is not independently held-out test evidence. A threshold of 0.70 selected on 250 calibration records yields 97.08% accuracy among 240 accepted of 250 separate validation records (96% coverage). The three synthetic probes do not establish natural OOD detection performance. No new trained model, quantized artifact, or GPU speedup is claimed.
+
 ## Overview
 
-Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through eight interactive inspection workflows and a research dashboard. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
+Vision Interpretability Studio exposes the internal behavior of a trained ResNet-18 through eight interactive inspection workflows, a research dashboard and a new Intelligence Lab. Instead of returning only a class label, it lets users investigate activation regions, feature representations, explanation differences and sensitivity to image perturbations.
 
 Inference operates locally in the browser without an image-upload API or inference backend. The application combines an exported ONNX model with a gradient-capable TensorFlow.js implementation of the same network.
 
 | Workbench | Models | Benchmark | Homepage assets |
 | :---: | :---: | :---: | :---: |
-| 9 workflows | 3 trained classifiers | 500 validation images | 35.4% smaller static JS/CSS |
+| 10 workflows | 3 trained classifiers | 500 validation images | 35.4% smaller static JS/CSS |
 
 ### Explore in your browser
 

@@ -7,7 +7,7 @@ test('mobile navigation fits and guided examples retain their shared image acros
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/app?tab=research');
   const nav = page.getByRole('navigation', { name: 'Visualization mode' });
-  await expect(nav.getByRole('button')).toHaveCount(9);
+  await expect(nav.getByRole('button')).toHaveCount(10);
   const bounds = await nav.evaluate((el) => {
     const rect = el.getBoundingClientRect();
     return {

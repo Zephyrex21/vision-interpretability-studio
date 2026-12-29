@@ -57,6 +57,10 @@ const ResearchDashboard = lazy(() =>
   import('../visualizations/ResearchDashboard').then((m) => ({ default: m.ResearchDashboard })),
 );
 
+const IntelligenceView = lazy(() =>
+  import('../visualizations/IntelligenceView').then((m) => ({ default: m.IntelligenceView })),
+);
+
 const TABS: {
   id: VisualizationTab;
   label: string;
@@ -121,6 +125,13 @@ const TABS: {
     icon: BookOpen,
   },
   {
+    id: 'intelligence',
+    label: 'Intelligence Lab',
+    caption: 'Automated audits and advanced research',
+    status: 'live',
+    icon: FlaskConical,
+  },
+  {
     id: 'model-lab',
     label: 'Model Lab',
     caption: 'Compare classifiers and inspect input attribution',
@@ -134,7 +145,7 @@ import { ExperimentBar } from './ExperimentBar';
 const GROUPS: { label: string; ids: VisualizationTab[] }[] = [
   { label: 'Explore explanations', ids: ['gradcam', 'layers', 'features'] },
   { label: 'Test predictions', ids: ['what-if', 'occlusion', 'adversarial'] },
-  { label: 'Compare & research', ids: ['compare', 'model-lab', 'research'] },
+  { label: 'Compare & research', ids: ['compare', 'model-lab', 'research', 'intelligence'] },
 ];
 const EXAMPLES: { label: string; filename: string; tab: VisualizationTab }[] = [
   { label: 'Explain a parachute', filename: 'sample_01_parachute.jpg', tab: 'gradcam' },
@@ -266,6 +277,7 @@ export function WorkbenchShell() {
                 {active.id === 'model-lab' && <ModelLabView />}
                 {active.id === 'what-if' && <CounterfactualView />}
                 {active.id === 'research' && <ResearchDashboard />}
+                {active.id === 'intelligence' && <IntelligenceView />}
               </Suspense>
             </motion.div>
           </main>

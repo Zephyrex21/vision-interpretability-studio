@@ -20,6 +20,10 @@ const HIGHLIGHTS = [
     label: 'Research',
     blurb: 'Inspect frozen benchmark results, model errors and research evidence.',
   },
+  {
+    label: 'Intelligence Lab',
+    blurb: 'Automated audits, learned feature space, uncertainty and runtime profiling.',
+  },
   { label: 'Model Lab', blurb: 'Compare classifiers and inspect Integrated Gradients.' },
 ];
 

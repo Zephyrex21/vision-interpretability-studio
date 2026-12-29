@@ -1,6 +1,6 @@
 # Vision Interpretability Studio — flagship roadmap
 
-Status: **Phases 0–11 implementation complete; release candidate verification pending**
+Status: **Phases 0–18 implementation delivered in source; external scientific evidence and device verification outstanding**
 Baseline: `354123799bfd895c075c95cc175a0f83b8e6df94` (15 Aug 2026; recorded CI succeeded)  
 Prepared: 28 Dec 2026
 
@@ -151,3 +151,17 @@ Phase 9 CI revealed two E2E locator failures (ambiguous Research buttons and an 
 Unified model cards, a measured engineering case study, a guided demonstration, source-level candidate version 1.0.0-rc.1, changelog, release checklist and manual production smoke workflow. The smoke journey verifies the Research dashboard without classifier downloads, the live Grad-CAM result, sample changes and model session reuse. Phase 10's CI and production deployment passed; the live production check verified Research model switching and a genuine chain-saw inference.
 
 The Phase 11 candidate passed [all three CI jobs](https://github.com/Zephyrex21/vision-interpretability-studio/actions/runs/52337273017) (87 web, 18 Python, 16 browser tests; one intentional desktop skip), and Vercel production served the exact candidate commit as READY. Remaining deployed-site smoke, physical-device, independent-user and independent-test work is tracked in the [release checklist](RELEASE_CHECKLIST.md). No GitHub tag, independent accuracy claim, recorded demo video or stable release is implied.
+
+## Phases 12–18 — Intelligence Lab
+
+| Phase | Implementation | Remaining evidence / scope |
+|---|---|---|
+| 12 Scientific validation | Deterministic stratified bootstrap, class Wilson intervals, calibration-only threshold selection and disjoint evaluation; externally supplied prediction reports supported | Independent test provenance and training deduplication |
+| 13 Universal models | Local ONNX import with strict input/output contract, label mapping, artifact SHA-256 | Arbitrary architectures, gradients or multi-input models not supported |
+| 14 Automated auditor | Fixed-target attribution masks, brightness intervention, uncertainty and three-model comparison; sample batch runs | Interpret findings as diagnostics, not causal proof |
+| 15 OOD intelligence | Synthetic input probes and entropy/confidence abstention | Natural OOD data, AUROC and operating-point validation |
+| 16 Feature intelligence | Real pooled 512-D activations, PCA and nearest references | Larger labeled embedding corpus |
+| 17 Runtime acceleration | Warm WASM profiling; opt-in WebGPU and isolated WASM-worker parity/latency | Physical device profiling and quantization |
+| 18 Experiment management | Opt-in local audit archive, comparisons, removal and JSON export | No cloud persistence or multi-user collaboration |
+
+See [Intelligence Lab protocol](INTELLIGENCE_LAB.md) for precise scope and reproduction instructions.

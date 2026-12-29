@@ -77,7 +77,7 @@ export function Hero() {
           <dl className={styles.stats}>
             <div>
               <dt>Studio sections</dt>
-              <dd>9</dd>
+              <dd>10</dd>
             </div>
             <div>
               <dt>Notebook val. accuracy</dt>
